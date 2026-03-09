@@ -24,10 +24,15 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS
+# CORS — 허용 도메인을 환경변수로 관리 (배포 시 .env에서 변경)
+allowed_origins = [
+    origin.strip()
+    for origin in settings.ALLOWED_ORIGINS.split(",")
+    if origin.strip()
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.FRONTEND_URL, "http://localhost:3000"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

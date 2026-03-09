@@ -21,6 +21,12 @@ class Settings(BaseSettings):
     BACKEND_URL: str = "http://localhost:8000"
     FRONTEND_URL: str = "http://localhost:3000"
 
+    # Timezone
+    TIMEZONE: str = "Asia/Seoul"  # KST 기준 (AI 평가 일일 횟수 리셋 등)
+
+    # CORS
+    ALLOWED_ORIGINS: str = "http://localhost:3000"  # 콤마 구분으로 여러 도메인 가능
+
     class Config:
         env_file = ".env"
         extra = "allow"
