@@ -14,3 +14,16 @@ export interface TaskField {
   calculation: string | null
   section: string | null
 }
+
+export interface FieldMapping {
+  field_key: string
+  source_doc: string
+  source_field: string
+  highlight_color: string
+}
+
+export interface ReferenceDoc {
+  doc_type: string  // PI, CONTRACT, PO, LC 등
+  title: string
+  data: Record<string, any>  // 필드-값 쌍
+}

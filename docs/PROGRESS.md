@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 2 진행 중
-**마지막 완료 Step**: Phase 2 - Step 2.4: FormPanel 컴포넌트
-**다음 진행할 Step**: Phase 2 - Step 2.5
+**마지막 완료 Step**: Phase 2 - Step 2.5: DocViewerPanel 컴포넌트
+**다음 진행할 Step**: Phase 2 - Step 2.6
 **마지막 업데이트**: 2026-03-10
 
 ---
@@ -53,7 +53,8 @@
 - [x] Step 2.2: 태스크/체인 조회 API (tasks 5개 + chains 4개 엔드포인트)
 - [x] Step 2.3: 시나리오 조회 API (4개 엔드포인트, ScenarioPublic 보안 검증 완료)
 - [x] Step 2.4: FormPanel 컴포넌트 (field_type 6종 + section 그룹화 + validation)
-- [ ] Step 2.5 ~ 2.9: 나머지 패널 + 레이아웃 (Phase 2a)
+- [x] Step 2.5: DocViewerPanel 컴포넌트 (참조문서 뷰어 + 필드 하이라이트 + 탭 전환)
+- [ ] Step 2.6 ~ 2.9: 나머지 패널 + 레이아웃 (Phase 2a)
 - [ ] Step 2.10 ~ 2.17: 채점 + 시나리오 + 세션 (Phase 2b)
 - [ ] Step 2.18 ~ 2.23: 나머지 패널 (Phase 2c)
 - [ ] Step 2.24 ~ 2.28: AI + 외부API + Validator + 메인페이지 (Phase 2d)
@@ -88,6 +89,7 @@
 | 7 | Step 2.2: 태스크/체인 조회 API — 9개 엔드포인트 | 2 |
 | 8 | Step 2.3: 시나리오 조회 API — 4개 엔드포인트 (ScenarioPublic 보안) | 2 |
 | 9 | Step 2.4: FormPanel 컴포넌트 + TaskField 타입 + formStore | 2 |
+| 10 | Step 2.5: DocViewerPanel + FieldMapping/ReferenceDoc 타입 | 2 |
 
 ---
 
@@ -122,4 +124,10 @@
 - 생성/수정한 파일: frontend/src/components/panels/FormPanel.tsx (신규), frontend/src/types/task.ts (신규), frontend/src/stores/formStore.ts (신규)
 - 검증 결과: 통과 — tsc 타입체크 통과, next build 성공, TaskField↔TaskFieldResponse 14필드 일치 확인
 - 특이사항: 원안 TaskField 타입에 없던 is_critical, placeholder, help_text 3필드를 TaskFieldResponse 스키마에 맞춰 추가
+- 다음 Step에 영향: 없음
+
+### Step 2.5: DocViewerPanel (2026-03-10)
+- 생성/수정한 파일: frontend/src/components/panels/DocViewerPanel.tsx (신규), frontend/src/types/task.ts (FieldMapping, ReferenceDoc 타입 추가)
+- 검증 결과: 통과 — tsc 타입체크 통과, next build 성공, FieldMapping 4필드 DB·스키마·프론트 3중 정합성 확인
+- 특이사항: ref 타입 HTMLDivElement→HTMLTableRowElement 수정 (tr 요소에 ref 할당하므로)
 - 다음 Step에 영향: 없음
