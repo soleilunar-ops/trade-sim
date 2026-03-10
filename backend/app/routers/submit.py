@@ -14,6 +14,7 @@ from app.utils.deps import get_current_user
 from app.services.scenario_engine import ScenarioEngine
 from app.services.evaluation_engine import EvaluationEngine
 from app.services.feedback_generator import FeedbackGenerator
+from app.services.guide_engine import GuideEngine
 from app.schemas.submit import SubmitRequest
 
 router = APIRouter(prefix="/api/submit", tags=["submit"])
@@ -141,11 +142,15 @@ async def submit_task(
         )
         db.add(progress)
 
+    # 가이드 레벨 업데이트 (Step 2.16)
+    await GuideEngine.update_levels(
+        db, current_user.id, profile.id, task_id, auto_result, rule_result
+    )
+
+    # TODO: Step 2.17 — trade_data 업데이트 (체인 모드)
+
     await db.commit()
     await db.refresh(task_result)
-
-    # TODO: Step 2.16 — 가이드 레벨 업데이트
-    # TODO: Step 2.17 — trade_data 업데이트 (체인 모드)
 
     # 8. 응답 — answer_keys, expected 절대 미포함
     return {
