@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 2 진행 중
-**마지막 완료 Step**: Phase 2 - Step 2.12: EvaluationEngine 2단계
-**다음 진행할 Step**: Phase 2 - Step 2.13
+**마지막 완료 Step**: Phase 2 - Step 2.13: EvaluationEngine 등급 결정
+**다음 진행할 Step**: Phase 2 - Step 2.14
 **마지막 업데이트**: 2026-03-10
 
 ---
@@ -62,7 +62,8 @@
 - [x] Step 2.10: ScenarioEngine (로딩/매칭/데이터주입 5메서드)
 - [x] Step 2.11: EvaluationEngine 1단계 (auto_validate 형식 검증)
 - [x] Step 2.12: EvaluationEngine 2단계 (rule_evaluate 부분점수 6종)
-- [ ] Step 2.13 ~ 2.17: 등급산출 + 세션 (Phase 2b 계속)
+- [x] Step 2.13: EvaluationEngine 등급 결정 (calc_grade + override)
+- [ ] Step 2.14 ~ 2.17: 세션 관리 (Phase 2b 계속)
 - [ ] Step 2.18 ~ 2.23: 나머지 패널 (Phase 2c)
 - [ ] Step 2.24 ~ 2.28: AI + 외부API + Validator + 메인페이지 (Phase 2d)
 
@@ -184,6 +185,12 @@
 
 ### Step 2.12: EvaluationEngine 2단계 (2026-03-10)
 - 생성/수정한 파일: backend/app/services/evaluation_engine.py (수정 — rule_evaluate 추가)
-- 검증 결과: 통과 — import OK, scoring_rules.json 6종 로딩 확인, rule_evaluate 8개 테스트 통과 (전체정답/text오타dist=1/number±0.8%/date±1일/select오답/HS6자리/is_critical가중치/미제출), auto_validate 회귀 통과, levenshtein 유닛 통과
-- 특이사항: 없음. scoring_rules.json 구조와 완전 일치. is_critical 필드 가중치 1.5배 적용. answer_keys 단순/확장 형식 모두 대응. textarea는 score=null (not_scored). 편집거리 직접 구현 (외부 의존성 없음)
+- 검증 결과: 통과 — 9개 항목 전체 통과 (0.기존코드상충없음, 1.import+메서드유지, 2.시그니처+static+async, 3.text부분점수100/80/0, 4.number부분점수100/90/70/0, 5.HS코드100/80/50/20/0, 6.총점100.0+textarea=not_scored, 7.scoring_rules.json존재, 8.answer_keys컬럼존재)
+- 특이사항: 1건 수정 — `field.is_critical` → `getattr(field, "is_critical", False)` 방어 처리 (is_critical 미보유 객체 대응). scoring_rules.json 구조와 완전 일치. answer_keys 단순/확장 형식 모두 대응. textarea는 score=null (not_scored). 편집거리 직접 구현 (외부 의존성 없음)
+- 다음 Step에 영향: 없음
+
+### Step 2.13: EvaluationEngine 등급 결정 (2026-03-10)
+- 생성/수정한 파일: backend/app/services/evaluation_engine.py (수정 — calc_grade 추가, grade_rules.json 캐싱 로직 추가)
+- 검증 결과: 통과 — 10개 테스트 전체 통과 (3메서드존재/A등급95→A/B등급80→B/필수누락→D강제/중대2→C상한/중대1+A→B/중대1+B→유지/None방어/summary7필드/grade_rules.json로딩), auto_validate·rule_evaluate 회귀 통과, 3메서드 staticmethod+async 확인
+- 특이사항: grade_rules.json의 override_rules(required_field_missing→D, major_errors_2_or_more→C_max) 2개 + 사양 명시 규칙(중대1+A→B) 1개 = 총 3개 override 규칙 적용. grade_rules.json 모듈 로딩 시 1회 캐싱 (scoring_rules.json과 동일 패턴)
 - 다음 Step에 영향: 없음

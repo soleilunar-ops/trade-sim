@@ -49,6 +49,49 @@ def _load_scoring_rules() -> tuple[dict, dict]:
 SCORING_RULES, WEIGHT_RULES = _load_scoring_rules()
 
 
+# --- grade_rules.json 1회 캐싱 ---
+
+_GRADE_RULES_PATH = (
+    Path(__file__).resolve().parent.parent.parent
+    / "data" / "tasks" / "grade_rules.json"
+)
+
+_DEFAULT_GRADE_THRESHOLDS = [
+    ("A", 90),
+    ("B", 75),
+    ("C", 60),
+    ("D", 0),
+]
+
+_DEFAULT_GRADE_OVERRIDES = {
+    "required_field_missing": "D",
+    "major_errors_2_or_more": "C_max",
+}
+
+_GRADE_ORDER = {"A": 0, "B": 1, "C": 2, "D": 3}
+
+
+def _load_grade_rules() -> tuple[list[tuple[str, int]], dict]:
+    try:
+        with open(_GRADE_RULES_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        grades = data.get("grades", {})
+        thresholds = []
+        for letter in ("A", "B", "C", "D"):
+            if letter in grades:
+                thresholds.append((letter, grades[letter].get("min_score", 0)))
+        if not thresholds:
+            thresholds = list(_DEFAULT_GRADE_THRESHOLDS)
+        thresholds.sort(key=lambda x: x[1], reverse=True)
+        overrides = data.get("override_rules", _DEFAULT_GRADE_OVERRIDES)
+        return thresholds, overrides
+    except (FileNotFoundError, json.JSONDecodeError):
+        return list(_DEFAULT_GRADE_THRESHOLDS), dict(_DEFAULT_GRADE_OVERRIDES)
+
+
+GRADE_THRESHOLDS, GRADE_OVERRIDE_RULES = _load_grade_rules()
+
+
 # --- 편집거리 (외부 라이브러리 없이 직접 구현) ---
 
 def _levenshtein(s1: str, s2: str) -> int:
@@ -145,7 +188,7 @@ class EvaluationEngine:
 
     Step 2.11: auto_validate (형식 검증)
     Step 2.12: rule_evaluate (정답 비교 + 부분점수)
-    Step 2.13: calc_grade (등급 산출) — 예정
+    Step 2.13: calc_grade (등급 산출)
     """
 
     @staticmethod
@@ -313,7 +356,7 @@ class EvaluationEngine:
                 score = _score_text(submitted_str, expected_str, rules)
 
             # is_critical 가중치
-            if field and field.is_critical:
+            if field and getattr(field, "is_critical", False):
                 weight *= critical_mult
 
             # 심각도 분류
@@ -350,9 +393,94 @@ class EvaluationEngine:
             "major_error_count": major_error_count,
         }
 
-    # Step 2.13에서 추가 예정
-    # @staticmethod
-    # async def calc_grade(auto_result, rule_result) -> dict: ...
+    @staticmethod
+    async def calc_grade(auto_result: dict, rule_result: dict) -> dict:
+        """등급 산출 (3단계).
+
+        auto_result: Step 2.11 auto_validate 반환값
+        rule_result: Step 2.12 rule_evaluate 반환값
+
+        등급 결정: 총점 기반 → override 적용 (하향만 가능).
+        grade_rules.json 규칙 사용, 없으면 기본값.
+        """
+        # 방어: None/비정상 입력 처리
+        if not auto_result:
+            auto_result = {"valid": True, "errors": [], "error_count": 0}
+        if not rule_result:
+            rule_result = {
+                "total_score": 0.0, "field_results": [],
+                "scored_count": 0, "correct_count": 0,
+                "minor_error_count": 0, "major_error_count": 0,
+            }
+
+        total_score = rule_result.get("total_score", 0.0)
+        major_error_count = rule_result.get("major_error_count", 0)
+        minor_error_count = rule_result.get("minor_error_count", 0)
+        correct_count = rule_result.get("correct_count", 0)
+
+        # 1단계: 총점 기반 등급 매핑
+        grade = "D"
+        for letter, min_score in GRADE_THRESHOLDS:
+            if total_score >= min_score:
+                grade = letter
+                break
+
+        grade_before_override = grade
+        overrides_applied: list[str] = []
+
+        # summary 집계
+        auto_errors = auto_result.get("error_count", 0)
+        missing_required = sum(
+            1 for e in auto_result.get("errors", [])
+            if e.get("error_type") == "missing"
+        )
+        not_scored = sum(
+            1 for r in rule_result.get("field_results", [])
+            if r.get("status") == "not_scored"
+        )
+
+        # 2단계: override 적용 (하향만 가능, 상향 불가)
+
+        # Rule 1: 필수필드 누락 → D등급 강제
+        if missing_required > 0:
+            target = GRADE_OVERRIDE_RULES.get("required_field_missing", "D")
+            if _GRADE_ORDER.get(target, 3) > _GRADE_ORDER.get(grade, 3):
+                overrides_applied.append(
+                    f"필수필드 누락 {missing_required}건으로 {grade}→{target} 강제"
+                )
+                grade = target
+
+        # Rule 2: 중대 오류 2개 이상 → C등급 상한
+        if major_error_count >= 2:
+            override_val = GRADE_OVERRIDE_RULES.get(
+                "major_errors_2_or_more", "C_max"
+            )
+            if override_val == "C_max" and \
+               _GRADE_ORDER.get(grade, 3) < _GRADE_ORDER.get("C", 2):
+                overrides_applied.append(
+                    f"중대 오류 {major_error_count}건으로 {grade}→C 하향"
+                )
+                grade = "C"
+
+        # Rule 3: 중대 오류 1개 + A등급 → B등급 하향
+        if major_error_count == 1 and grade == "A":
+            overrides_applied.append("중대 오류 1건으로 A→B 하향")
+            grade = "B"
+
+        return {
+            "grade": grade,
+            "total_score": total_score,
+            "grade_before_override": grade_before_override,
+            "overrides_applied": overrides_applied,
+            "summary": {
+                "auto_errors": auto_errors,
+                "missing_required": missing_required,
+                "correct": correct_count,
+                "minor_errors": minor_error_count,
+                "major_errors": major_error_count,
+                "not_scored": not_scored,
+            },
+        }
 
 
 def _extract_option_values(options) -> set[str] | None:
