@@ -11,6 +11,7 @@ const FeedbackPanel = dynamic(() => import('@/components/panels/FeedbackPanel'))
 const ScenarioBar = dynamic(() => import('@/components/panels/ScenarioBar'))
 const ComparePanel = dynamic(() => import('@/components/panels/ComparePanel'))
 const CalcPanel = dynamic(() => import('@/components/panels/CalcPanel'))
+const TreePanel = dynamic(() => import('@/components/panels/TreePanel'))
 
 // 미구현 패널용 Placeholder
 function createPlaceholder(name: string): ComponentType<any> {
@@ -33,10 +34,10 @@ const PANEL_REGISTRY: Record<string, ComponentType<any>> = {
   ScenarioBar,
   ComparePanel,
   CalcPanel,
+  TreePanel,
   // 미구현 — Placeholder
   EmailEditorPanel: createPlaceholder('EmailEditorPanel'),
   ChatPanel: createPlaceholder('ChatPanel'),
-  TreePanel: createPlaceholder('TreePanel'),
   ChartPanel: createPlaceholder('ChartPanel'),
   ReportPanel: createPlaceholder('ReportPanel'),
   EventBar: createPlaceholder('EventBar'),
