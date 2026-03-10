@@ -231,6 +231,6 @@
 
 ### Step 2.18: ComparePanel (2026-03-10)
 - 생성/수정한 파일: frontend/src/components/panels/ComparePanel.tsx (신규 239줄), frontend/src/components/layout/PanelRegistry.tsx (Placeholder→실제 import 교체)
-- 검증 결과: 통과 — 7개 항목 전체 통과 (1.PanelRegistry Placeholder제거+dynamic import+구현완료섹션배치, 2.tsc타입체크+next build성공, 3.좌우대조레이아웃+클릭토글(미확인→정상→오류→미확인)+사유입력+진행률표시, 4.formStore에 marked_errors/unmarked_fields 저장(setFormData), 5.guideStore.guideLevels→effectiveLevel≤2+guideEnabled시 힌트배너표시/Level3숨김, 6.모바일grid-cols-1 md:grid-cols-2 상하스택, 7.기존패널(FormPanel/DocViewerPanel/GuidePanel)미수정)
-- 특이사항: guideStore에 단일 currentLevel 없으므로 guideLevels의 min값을 effectiveLevel로 산출. formStore.setFieldValue 대신 setFormData({...formData, marked_errors, unmarked_fields})로 기존 인터페이스 활용
+- 검증 결과: 통과 — 8개 항목 전체 통과 (0.기존코드상충없음+신규파일+Placeholder교체완료+formStore/guideStore import패턴동일+기존5패널미수정, 1.tsc타입체크+next build성공(4.18kB유지), 2.rightDoc.fields.map+grid-cols-2+leftMap[rf.key]대응매칭, 3.3단계토글(미확인→정상→오류→미확인)+사유입력+색상(회색/초록/빨간)+진행률(N/M필드확인됨), 4.FieldMark{field,status,reason}+setFormData({marked_errors,unmarked_fields}), 5.effectiveLevel=min(guideLevels)≤2+guideEnabled→힌트배너/Level3숨김, 6.grid-cols-1 md:grid-cols-2 2곳+md:ml사유입력위치, 7.기존패널미수정+빌드크기동일+Placeholder8→7개)
+- 특이사항: guideStore에 단일 currentLevel 없으므로 guideLevels의 min값을 effectiveLevel로 산출 (빈 경우 default 3). formStore.setFieldValue 대신 setFormData({...formData, marked_errors, unmarked_fields})로 기존 인터페이스 활용
 - 다음 Step에 영향: 없음
