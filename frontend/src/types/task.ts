@@ -22,6 +22,12 @@ export interface FieldMapping {
   highlight_color: string
 }
 
+export interface GuideText {
+  field_key: string
+  guide_level: number  // 1, 2, 3
+  guide_text: string
+}
+
 export interface ReferenceDoc {
   doc_type: string  // PI, CONTRACT, PO, LC 등
   title: string
