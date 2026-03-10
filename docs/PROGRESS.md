@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 2 진행 중
-**마지막 완료 Step**: Phase 2 - Step 2.14: FeedbackGenerator
-**다음 진행할 Step**: Phase 2 - Step 2.15
+**마지막 완료 Step**: Phase 2 - Step 2.15: POST /submit API
+**다음 진행할 Step**: Phase 2 - Step 2.16
 **마지막 업데이트**: 2026-03-10
 
 ---
@@ -64,7 +64,8 @@
 - [x] Step 2.12: EvaluationEngine 2단계 (rule_evaluate 부분점수 6종)
 - [x] Step 2.13: EvaluationEngine 등급 결정 (calc_grade + override)
 - [x] Step 2.14: FeedbackGenerator (등급별 피드백 선택 + 오류 요약)
-- [ ] Step 2.15 ~ 2.17: 세션 관리 (Phase 2b 계속)
+- [x] Step 2.15: POST /submit API (채점 파이프라인 통합 + 결과 저장)
+- [ ] Step 2.16 ~ 2.17: 가이드 레벨 + trade_data (Phase 2b 계속)
 - [ ] Step 2.18 ~ 2.23: 나머지 패널 (Phase 2c)
 - [ ] Step 2.24 ~ 2.28: AI + 외부API + Validator + 메인페이지 (Phase 2d)
 
@@ -106,6 +107,9 @@
 | 15 | Step 2.10: ScenarioEngine (로딩/매칭/데이터주입) | 2 |
 | 16 | Step 2.11: EvaluationEngine 1단계 (auto_validate) | 2 |
 | 17 | Step 2.12: EvaluationEngine 2단계 (rule_evaluate + 부분점수) | 2 |
+| 18 | Step 2.13: EvaluationEngine 등급 결정 (calc_grade + override) | 2 |
+| 19 | Step 2.14: FeedbackGenerator (등급별 피드백 선택 + 오류 요약) | 2 |
+| 20 | Step 2.15: POST /submit API (채점 파이프라인 통합 + 결과 저장) | 2 |
 
 ---
 
@@ -198,6 +202,12 @@
 
 ### Step 2.14: FeedbackGenerator (2026-03-10)
 - 생성/수정한 파일: backend/app/services/feedback_generator.py (신규)
-- 검증 결과: 통과 — 9개 테스트 전체 통과 (staticmethod+async, A→normal, B→minor_error, C→major_error+needs_revision, D→revision, feedbacks=None→기본멘트, incorrect최대3개제한, format_errors분류, 기존서비스import충돌없음)
+- 검증 결과: 통과 — 8개 항목 전체 통과 (0.기존코드상충없음+신규파일+feedbacksJSONB호환, 1.import, 2.시그니처+static+async, 3.A→normal, 4.B→minor_error, 5.C/D→major_error+needs_revision, 6.None/빈dict/키누락방어, 7.error_summary구성(missing+format+incorrect+total))
 - 특이사항: 없음. DB 접근 없는 순수 로직 서비스. scenarios.feedbacks JSONB 구조({normal/minor_error/major_error: {from, text}})와 정합. grade_rules.json의 feedback_mapping(A→normal, B→minor_error, C/D→major_error)과 일치
+- 다음 Step에 영향: 없음
+
+### Step 2.15: POST /submit API (2026-03-10)
+- 생성/수정한 파일: backend/app/routers/submit.py (신규), backend/app/main.py (라우터 등록 추가)
+- 검증 결과: 통과 — E2E 테스트 성공 (POST /api/submit/CI_001 → 94.5점 A등급, HS코드 6자리 minor_error 정상 검출, 피드백 "과장님: 잘 했어." 반환), GET /ai-status → skipped 정상, 보안 검증 통과 (answer_keys·expected 미포함), user_progress upsert 정상 (attempt_count=2, best_grade=A 유지), 인증 없음 403, 프로필 없음 404, 시나리오 없음 404
+- 특이사항: SubmitRequest 스키마(Step 2.1)에 task_id 포함되어 있으나 path parameter로도 전달됨 (라우터에서 path param 사용). score_rule 저장 시 expected 필드 제거 (_strip_expected). ai_status="skipped" 고정 (Step 2.24에서 AI 연동 예정). 가이드 레벨·trade_data 업데이트는 TODO 주석 (Step 2.16~2.17)
 - 다음 Step에 영향: 없음

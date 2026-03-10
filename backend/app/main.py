@@ -45,11 +45,13 @@ from app.routers.profile import router as profile_router
 from app.routers.tasks import router as tasks_router
 from app.routers.chains import router as chains_router
 from app.routers.scenarios import router as scenarios_router
+from app.routers.submit import router as submit_router
 app.include_router(auth_router)
 app.include_router(profile_router)
 app.include_router(tasks_router)
 app.include_router(chains_router)
 app.include_router(scenarios_router)
+app.include_router(submit_router)
 
 
 @app.get("/")
