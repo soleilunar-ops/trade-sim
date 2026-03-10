@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 2 진행 중
-**마지막 완료 Step**: Phase 2 - Step 2.11: EvaluationEngine 1단계
-**다음 진행할 Step**: Phase 2 - Step 2.12
+**마지막 완료 Step**: Phase 2 - Step 2.12: EvaluationEngine 2단계
+**다음 진행할 Step**: Phase 2 - Step 2.13
 **마지막 업데이트**: 2026-03-10
 
 ---
@@ -61,7 +61,8 @@
 - [x] Step 2.9a: Phase 2a 코드 리뷰 통과 — 백엔드(스키마21·라우터5·모델정합성)·프론트(타입4·스토어3·패널13·페이지)·보안·Docker 전항목 이슈 없음
 - [x] Step 2.10: ScenarioEngine (로딩/매칭/데이터주입 5메서드)
 - [x] Step 2.11: EvaluationEngine 1단계 (auto_validate 형식 검증)
-- [ ] Step 2.12 ~ 2.17: 채점 2~3단계 + 세션 (Phase 2b 계속)
+- [x] Step 2.12: EvaluationEngine 2단계 (rule_evaluate 부분점수 6종)
+- [ ] Step 2.13 ~ 2.17: 등급산출 + 세션 (Phase 2b 계속)
 - [ ] Step 2.18 ~ 2.23: 나머지 패널 (Phase 2c)
 - [ ] Step 2.24 ~ 2.28: AI + 외부API + Validator + 메인페이지 (Phase 2d)
 
@@ -102,6 +103,7 @@
 | 14 | Step 2.9: 태스크 작업 화면 페이지 (page+taskStore+Scenario타입+API확장) | 2 |
 | 15 | Step 2.10: ScenarioEngine (로딩/매칭/데이터주입) | 2 |
 | 16 | Step 2.11: EvaluationEngine 1단계 (auto_validate) | 2 |
+| 17 | Step 2.12: EvaluationEngine 2단계 (rule_evaluate + 부분점수) | 2 |
 
 ---
 
@@ -176,6 +178,12 @@
 
 ### Step 2.11: EvaluationEngine 1단계 (2026-03-10)
 - 생성/수정한 파일: backend/app/services/evaluation_engine.py (신규)
-- 검증 결과: 통과 — import OK, 시그니처 정상, staticmethod 확인, auto_validate 9개 테스트 전체 통과 (전체통과/필수누락/숫자형식/날짜2·30/select옵션/패턴불일치/calculated숫자/빈문자열필수/추가필드무시)
+- 검증 결과: 통과 — 8개 항목 전체 통과 (기존코드상충없음, import, 시그니처+static+async, 필수누락4건, 형식검증3건, 정상통과, 패턴검증, DB정합성5컬럼)
 - 특이사항: 없음. task_fields 컬럼명(field_key, field_type, is_required, validation_rule, options) 전체 DB 모델과 일치. options JSONB 3가지 형식(배열/객체배열/dict) 모두 대응. rule_evaluate/calc_grade는 주석 placeholder로 남김 (Step 2.12~2.13 예정)
+- 다음 Step에 영향: 없음
+
+### Step 2.12: EvaluationEngine 2단계 (2026-03-10)
+- 생성/수정한 파일: backend/app/services/evaluation_engine.py (수정 — rule_evaluate 추가)
+- 검증 결과: 통과 — import OK, scoring_rules.json 6종 로딩 확인, rule_evaluate 8개 테스트 통과 (전체정답/text오타dist=1/number±0.8%/date±1일/select오답/HS6자리/is_critical가중치/미제출), auto_validate 회귀 통과, levenshtein 유닛 통과
+- 특이사항: 없음. scoring_rules.json 구조와 완전 일치. is_critical 필드 가중치 1.5배 적용. answer_keys 단순/확장 형식 모두 대응. textarea는 score=null (not_scored). 편집거리 직접 구현 (외부 의존성 없음)
 - 다음 Step에 영향: 없음
