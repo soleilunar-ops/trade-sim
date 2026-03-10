@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 2 진행 중
-**마지막 완료 Step**: Phase 2 - Step 2.18: ComparePanel 컴포넌트
-**다음 진행할 Step**: Phase 2 - Step 2.19
+**마지막 완료 Step**: Phase 2 - Step 2.23: ChartPanel + ReportPanel + EventBar (Phase 2c 완료)
+**다음 진행할 Step**: Phase 2 - Step 2.24 (Phase 2d)
 **마지막 업데이트**: 2026-03-10
 
 ---
@@ -68,7 +68,11 @@
 - [x] Step 2.16: GuideEngine (레벨 조회/조절) + guide API + submit 연동
 - [x] Step 2.17: TradeDataManager + 세션 API (자동저장/복원/trade_data) + submit 연동
 - [x] Step 2.18: ComparePanel (좌우 문서 대조 + 오류 마킹 + 가이드 힌트)
-- [ ] Step 2.19 ~ 2.23: 나머지 패널 (Phase 2c)
+- [x] Step 2.19: CalcPanel (FTA RVC/관세/환율/Demurrage 계산)
+- [x] Step 2.20: TreePanel (HS코드 4계층 트리 + 검색 + FormPanel 연동)
+- [x] Step 2.21: EmailEditorPanel (To/Subject/Body + 무역 템플릿 + 가이드 연동)
+- [x] Step 2.22: ChatPanel (시나리오 선택지 네고 + events 트리 분기)
+- [x] Step 2.23: ChartPanel + ReportPanel + EventBar — Phase 2c 완료 (패널 13개 전체 구현)
 - [ ] Step 2.24 ~ 2.28: AI + 외부API + Validator + 메인페이지 (Phase 2d)
 
 ### Phase 3: 수출 체인2+3 ⬜
@@ -115,6 +119,11 @@
 | 21 | Step 2.16: GuideEngine + guide API + submit 연동 | 2 |
 | 22 | Step 2.17: TradeDataManager + 세션 API + submit 연동 | 2 |
 | 23 | Step 2.18: ComparePanel (좌우 대조 + 오류 마킹) | 2 |
+| 24 | Step 2.19: CalcPanel (계산 시트 4종) | 2 |
+| 25 | Step 2.20: TreePanel (HS코드 트리 + 검색) | 2 |
+| 26 | Step 2.21: EmailEditorPanel (이메일 에디터 + 템플릿) | 2 |
+| 27 | Step 2.22: ChatPanel (선택지 네고) | 2 |
+| 28 | Step 2.23: ChartPanel + ReportPanel + EventBar (패널 13개 완료) | 2 |
 
 ---
 
@@ -233,4 +242,34 @@
 - 생성/수정한 파일: frontend/src/components/panels/ComparePanel.tsx (신규 239줄), frontend/src/components/layout/PanelRegistry.tsx (Placeholder→실제 import 교체)
 - 검증 결과: 통과 — 8개 항목 전체 통과 (0.기존코드상충없음+신규파일+Placeholder교체완료+formStore/guideStore import패턴동일+기존5패널미수정, 1.tsc타입체크+next build성공(4.18kB유지), 2.rightDoc.fields.map+grid-cols-2+leftMap[rf.key]대응매칭, 3.3단계토글(미확인→정상→오류→미확인)+사유입력+색상(회색/초록/빨간)+진행률(N/M필드확인됨), 4.FieldMark{field,status,reason}+setFormData({marked_errors,unmarked_fields}), 5.effectiveLevel=min(guideLevels)≤2+guideEnabled→힌트배너/Level3숨김, 6.grid-cols-1 md:grid-cols-2 2곳+md:ml사유입력위치, 7.기존패널미수정+빌드크기동일+Placeholder8→7개)
 - 특이사항: guideStore에 단일 currentLevel 없으므로 guideLevels의 min값을 effectiveLevel로 산출 (빈 경우 default 3). formStore.setFieldValue 대신 setFormData({...formData, marked_errors, unmarked_fields})로 기존 인터페이스 활용
+- 다음 Step에 영향: 없음
+
+### Step 2.19: CalcPanel (2026-03-10)
+- 생성/수정한 파일: frontend/src/components/panels/CalcPanel.tsx (신규 234줄), frontend/src/components/layout/PanelRegistry.tsx (Placeholder→실제 import 교체)
+- 검증 결과: 통과 — next build 성공, PanelRegistry 교체 확인, 기존 패널 미수정
+- 특이사항: 4종 계산 템플릿 내장 (rvc/customs/exchange/demurrage). panelConfig.calc_type으로 선택. 관세 계산은 원 단위 절사(Math.floor). RVC 충족 기준 40%. formStore에 calc_inputs/calc_results 저장
+- 다음 Step에 영향: 없음
+
+### Step 2.20: TreePanel (2026-03-10)
+- 생성/수정한 파일: frontend/src/components/panels/TreePanel.tsx (신규 262줄), frontend/src/components/layout/PanelRegistry.tsx (Placeholder→실제 import 교체)
+- 검증 결과: 통과 — next build 성공, PanelRegistry 교체 확인, 기존 패널 미수정
+- 특이사항: 샘플 HS 데이터 6개 류(01,39,84,85,87,90) 내장. 검색 debounce 300ms. 선택 시 formStore[targetField]에 코드 자동 입력. 검색 매칭 시 부모 노드 자동 펼침
+- 다음 Step에 영향: 없음
+
+### Step 2.21: EmailEditorPanel (2026-03-10)
+- 생성/수정한 파일: frontend/src/components/panels/EmailEditorPanel.tsx (신규 173줄), frontend/src/components/layout/PanelRegistry.tsx (Placeholder→실제 import 교체)
+- 검증 결과: 통과 — next build 성공, PanelRegistry 교체 확인, 기존 패널 미수정
+- 특이사항: 4개 무역 영어 템플릿 내장 (inquiry/amendment/followup/shipping). guideStore effectiveLevel≤2 시 템플릿 안내 배너. formStore에 email_data{to,cc,subject,body} 저장. word count 표시
+- 다음 Step에 영향: 없음
+
+### Step 2.22: ChatPanel (2026-03-10)
+- 생성/수정한 파일: frontend/src/components/panels/ChatPanel.tsx (신규 200줄), frontend/src/components/layout/PanelRegistry.tsx (Placeholder→실제 import 교체)
+- 검증 결과: 통과 — next build 성공, PanelRegistry 교체 확인, 기존 패널 미수정
+- 특이사항: taskStore.activeScenario.events에서 이벤트 데이터 읽기. 선택지 클릭→다음 이벤트 분기 (트리 구조). formStore에 chat_choices/chat_last_choice 저장. 500ms 딜레이로 자연스러운 대화 흐름. AI 호출 없음 (비용 0원)
+- 다음 Step에 영향: 없음
+
+### Step 2.23: ChartPanel + ReportPanel + EventBar (2026-03-10)
+- 생성/수정한 파일: frontend/src/components/panels/ChartPanel.tsx (신규), ReportPanel.tsx (신규), EventBar.tsx (신규), frontend/src/components/layout/PanelRegistry.tsx (Placeholder 전체 제거 → 13개 실제 import)
+- 검증 결과: 통과 — next build 성공(4.22kB), PanelRegistry 13개 dynamic import + 0개 Placeholder, 기존 패널 미수정
+- 특이사항: ChartPanel은 순수 SVG 기반 line/bar 차트 (Recharts 의존성 없음, 경량). ReportPanel은 수신/발신/제목/목적/내용/결론 6섹션 기본 템플릿. EventBar는 자동 토스트(5초)+모달+다시보기. Set spread 이슈(`[...Set]`)를 `Array.from()` 패턴으로 수정. Phase 2c 패널 전체 구현 완료
 - 다음 Step에 영향: 없음
