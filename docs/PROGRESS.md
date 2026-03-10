@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 2 진행 중
-**마지막 완료 Step**: Phase 2 - Step 2.10: ScenarioEngine
-**다음 진행할 Step**: Phase 2 - Step 2.11
+**마지막 완료 Step**: Phase 2 - Step 2.11: EvaluationEngine 1단계
+**다음 진행할 Step**: Phase 2 - Step 2.12
 **마지막 업데이트**: 2026-03-10
 
 ---
@@ -60,7 +60,8 @@
 - [x] Step 2.9: 태스크 작업 화면 페이지 (page.tsx + taskStore + Scenario타입 + API확장)
 - [x] Step 2.9a: Phase 2a 코드 리뷰 통과 — 백엔드(스키마21·라우터5·모델정합성)·프론트(타입4·스토어3·패널13·페이지)·보안·Docker 전항목 이슈 없음
 - [x] Step 2.10: ScenarioEngine (로딩/매칭/데이터주입 5메서드)
-- [ ] Step 2.11 ~ 2.17: 채점 + 세션 (Phase 2b 계속)
+- [x] Step 2.11: EvaluationEngine 1단계 (auto_validate 형식 검증)
+- [ ] Step 2.12 ~ 2.17: 채점 2~3단계 + 세션 (Phase 2b 계속)
 - [ ] Step 2.18 ~ 2.23: 나머지 패널 (Phase 2c)
 - [ ] Step 2.24 ~ 2.28: AI + 외부API + Validator + 메인페이지 (Phase 2d)
 
@@ -100,6 +101,7 @@
 | 13 | Step 2.8: 조합형 레이아웃 시스템 (PanelRegistry+Desktop+Mobile+TaskLayout) | 2 |
 | 14 | Step 2.9: 태스크 작업 화면 페이지 (page+taskStore+Scenario타입+API확장) | 2 |
 | 15 | Step 2.10: ScenarioEngine (로딩/매칭/데이터주입) | 2 |
+| 16 | Step 2.11: EvaluationEngine 1단계 (auto_validate) | 2 |
 
 ---
 
@@ -168,6 +170,12 @@
 
 ### Step 2.10: ScenarioEngine (2026-03-10)
 - 생성/수정한 파일: backend/app/services/scenario_engine.py (신규)
-- 검증 결과: 통과 — import OK, 5개 메서드 존재 확인, _get_nested_value 4케이스 테스트 통과, DB 모델(Scenario/TradeSession/TaskDataFlow) import OK
+- 검증 결과: 통과 — 10개 항목 전체 통과 (import, 시그니처5개, nested_value 6케이스, DB정합성 3테이블, staticmethod 5개, 보안, 기존라우터호환성, 기존코드상충없음)
 - 특이사항: 원안 대비 2건 보정 — (1) tier_diff/year_diff는 tasks 테이블 컬럼이므로 Scenario.tier/career_level로 매칭, (2) TaskDataFlow.default_data 컬럼 미존재 → generate_default_data는 빈 dict 반환 (Phase 3에서 구체화 예정). 프로젝트 전체가 async이므로 AsyncSession + async 메서드로 구현
+- 다음 Step에 영향: 없음
+
+### Step 2.11: EvaluationEngine 1단계 (2026-03-10)
+- 생성/수정한 파일: backend/app/services/evaluation_engine.py (신규)
+- 검증 결과: 통과 — import OK, 시그니처 정상, staticmethod 확인, auto_validate 9개 테스트 전체 통과 (전체통과/필수누락/숫자형식/날짜2·30/select옵션/패턴불일치/calculated숫자/빈문자열필수/추가필드무시)
+- 특이사항: 없음. task_fields 컬럼명(field_key, field_type, is_required, validation_rule, options) 전체 DB 모델과 일치. options JSONB 3가지 형식(배열/객체배열/dict) 모두 대응. rule_evaluate/calc_grade는 주석 placeholder로 남김 (Step 2.12~2.13 예정)
 - 다음 Step에 영향: 없음
