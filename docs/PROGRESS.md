@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 2 진행 중
-**마지막 완료 Step**: Phase 2 - Step 2.7: FeedbackPanel + ScenarioBar 컴포넌트
-**다음 진행할 Step**: Phase 2 - Step 2.8
+**마지막 완료 Step**: Phase 2 - Step 2.8: 조합형 레이아웃 시스템
+**다음 진행할 Step**: Phase 2 - Step 2.9
 **마지막 업데이트**: 2026-03-10
 
 ---
@@ -56,7 +56,8 @@
 - [x] Step 2.5: DocViewerPanel 컴포넌트 (참조문서 뷰어 + 필드 하이라이트 + 탭 전환)
 - [x] Step 2.6: GuidePanel 컴포넌트 (적응형 가이드 Lv1~3 + ON/OFF 토글)
 - [x] Step 2.7: FeedbackPanel (등급배지+상대방반응+상세모달+AI평가) + ScenarioBar (브리핑+긴급배지+접기/펼치기)
-- [ ] Step 2.8 ~ 2.9: 레이아웃 + 통합 (Phase 2a)
+- [x] Step 2.8: 조합형 레이아웃 시스템 (PanelRegistry 13개 + DesktopLayout + MobileLayout + TaskLayout)
+- [ ] Step 2.9: Phase 2a 통합 테스트 + Git 커밋
 - [ ] Step 2.10 ~ 2.17: 채점 + 시나리오 + 세션 (Phase 2b)
 - [ ] Step 2.18 ~ 2.23: 나머지 패널 (Phase 2c)
 - [ ] Step 2.24 ~ 2.28: AI + 외부API + Validator + 메인페이지 (Phase 2d)
@@ -94,6 +95,7 @@
 | 10 | Step 2.5: DocViewerPanel + FieldMapping/ReferenceDoc 타입 | 2 |
 | 11 | Step 2.6: GuidePanel + GuideText 타입 + guideStore | 2 |
 | 12 | Step 2.7: FeedbackPanel + ScenarioBar + submit 타입 | 2 |
+| 13 | Step 2.8: 조합형 레이아웃 시스템 (PanelRegistry+Desktop+Mobile+TaskLayout) | 2 |
 
 ---
 
@@ -146,4 +148,10 @@
 - 생성/수정한 파일: frontend/src/components/panels/FeedbackPanel.tsx (신규), frontend/src/components/panels/ScenarioBar.tsx (신규), frontend/src/types/submit.ts (신규)
 - 검증 결과: 통과 — tsc 타입체크 통과, next build 성공
 - 특이사항: 없음
+- 다음 Step에 영향: 없음
+
+### Step 2.8: 조합형 레이아웃 시스템 (2026-03-10)
+- 생성/수정한 파일: frontend/src/components/layout/PanelRegistry.tsx (신규), DesktopLayout.tsx (신규), MobileLayout.tsx (신규), TaskLayout.tsx (신규), frontend/src/types/layout.ts (신규)
+- 검증 결과: 통과 — tsc 타입체크 통과, next build 성공, task_layouts DB 컬럼(layout_desktop, layout_mobile, panel_config) 정합성 확인
+- 특이사항: 미구현 패널 8개는 Placeholder 컴포넌트로 등록 (이름 표시 + "준비 중"). MobileLayout은 display:none 방식으로 unmount 방지 (폼 데이터 유지)
 - 다음 Step에 영향: 없음
