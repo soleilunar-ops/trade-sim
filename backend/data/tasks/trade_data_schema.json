@@ -1,0 +1,27 @@
+{
+  "version": "1.0",
+  "top_level_keys": {
+    "trade_id": {"type": "string", "description": "거래 고유 ID (예: EXP-001)"},
+    "meta": {
+      "type": "object",
+      "fields": ["buyer", "product", "hs_code", "quantity", "unit_price", "incoterms", "payment", "destination_country"]
+    },
+    "pi": {"type": "object", "description": "Proforma Invoice 데이터"},
+    "contract": {"type": "object", "description": "수출계약 데이터"},
+    "ci": {"type": "object", "description": "Commercial Invoice 데이터"},
+    "pl": {"type": "object", "description": "Packing List 데이터"},
+    "si": {"type": "object", "description": "Shipping Instruction 데이터"},
+    "clp": {"type": "object", "description": "Container Load Plan 데이터"},
+    "bl": {"type": "object", "description": "Bill of Lading 데이터"},
+    "export_declaration": {"type": "object", "description": "수출신고서 데이터"},
+    "import_declaration": {"type": "object", "description": "수입신고서 데이터"},
+    "co": {"type": "object", "description": "Certificate of Origin 데이터"},
+    "lc": {"type": "object", "description": "Letter of Credit 데이터"}
+  },
+  "rules": [
+    "최상위 키는 고정. 새 문서 유형 추가 시 이 파일 업데이트 필수",
+    "하위 필드는 해당 태스크의 task_fields.field_key와 동일한 키 사용",
+    "task_data_flows.field_mappings에서 참조하는 키는 반드시 이 스키마에 존재",
+    "각 Phase 시작 전 해당 체인의 하위 필드를 구체적으로 확정"
+  ]
+}

@@ -1,0 +1,81 @@
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001';
+
+class ApiClient {
+  private getToken(): string | null {
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem('access_token');
+  }
+
+  private async request<T>(path: string, options: RequestInit = {}): Promise<T> {
+    const token = this.getToken();
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...((options.headers as Record<string, string>) || {}),
+    };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers,
+    });
+
+    if (!res.ok) {
+      const error = await res.json().catch(() => ({ detail: 'Unknown error' }));
+      throw new Error(error.detail || `HTTP ${res.status}`);
+    }
+
+    return res.json();
+  }
+
+  // Auth
+  async register(email: string, password: string, name: string) {
+    return this.request<{ access_token: string; refresh_token: string }>('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ email, password, name }),
+    });
+  }
+
+  async login(email: string, password: string) {
+    return this.request<{ access_token: string; refresh_token: string }>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+  }
+
+  async getMe() {
+    return this.request<{ id: string; email: string; name: string; is_premium: boolean }>('/api/auth/me');
+  }
+
+  // Profile
+  async getProfiles() {
+    return this.request<any[]>('/api/profile/');
+  }
+
+  async createProfile(data: { profile_name: string; tier: string; career_level: string; industry?: string }) {
+    return this.request<any>('/api/profile/', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateProfile(profileId: string, data: any) {
+    return this.request<any>(`/api/profile/${profileId}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async activateProfile(profileId: string) {
+    return this.request<any>(`/api/profile/${profileId}/activate`, {
+      method: 'PUT',
+    });
+  }
+
+  async getProfileProgress(profileId: string) {
+    return this.request<any>(`/api/profile/${profileId}/progress`);
+  }
+}
+
+export const api = new ApiClient();

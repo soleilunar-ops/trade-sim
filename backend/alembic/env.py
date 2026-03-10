@@ -17,8 +17,7 @@ if config.config_file_name is not None:
 # 모델의 MetaData 가져오기 (자동 마이그레이션 감지용)
 from app.database import Base
 # 모든 모델을 여기서 import해야 Alembic이 감지함
-# Phase 1에서 모델 생성 후 아래 줄을 추가할 예정:
-# from app.models import user, profile, task, scenario, session, ...
+from app.models import *  # 모든 19개 모델을 Alembic이 인식하도록
 
 target_metadata = Base.metadata
 

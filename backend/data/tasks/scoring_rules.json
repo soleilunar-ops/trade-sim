@@ -1,0 +1,46 @@
+{
+  "version": "1.0",
+  "field_types": {
+    "text": {
+      "exact_match": 100,
+      "typo_distance_1_2": 80,
+      "completely_wrong": 0
+    },
+    "number": {
+      "exact": 100,
+      "within_1_percent": 90,
+      "within_5_percent": 70,
+      "within_10_percent": 50,
+      "beyond_10_percent": 0
+    },
+    "date": {
+      "exact": 100,
+      "within_1_day": 80,
+      "within_7_days": 50,
+      "beyond_7_days": 0
+    },
+    "select": {
+      "correct": 100,
+      "incorrect": 0
+    },
+    "calculated": {
+      "_note": "number 규칙 적용",
+      "exact": 100,
+      "within_1_percent": 90,
+      "within_5_percent": 70,
+      "within_10_percent": 50,
+      "beyond_10_percent": 0
+    },
+    "hs_code": {
+      "digit_10_match": 100,
+      "digit_6_match": 80,
+      "digit_4_match": 50,
+      "digit_2_match": 20,
+      "no_match": 0
+    }
+  },
+  "weight_rules": {
+    "critical_field_multiplier": 1.5,
+    "required_field_missing_penalty": "grade_D_forced"
+  }
+}

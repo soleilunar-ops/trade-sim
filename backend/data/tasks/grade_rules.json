@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "grades": {
+    "A": {"min_score": 90, "max_minor_errors": 1, "max_major_errors": 0, "label": "우수"},
+    "B": {"min_score": 75, "max_minor_errors": 3, "max_major_errors": 0, "label": "양호"},
+    "C": {"min_score": 60, "max_minor_errors": 999, "max_major_errors": 1, "label": "보통"},
+    "D": {"min_score": 0, "max_minor_errors": 999, "max_major_errors": 999, "label": "미흡"}
+  },
+  "override_rules": {
+    "required_field_missing": "D",
+    "major_errors_2_or_more": "C_max"
+  },
+  "feedback_mapping": {
+    "A": "normal",
+    "B": "minor_error",
+    "C": "major_error",
+    "D": "major_error"
+  }
+}
