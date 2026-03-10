@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 2 진행 중
-**마지막 완료 Step**: Phase 2 - Step 2.13: EvaluationEngine 등급 결정
-**다음 진행할 Step**: Phase 2 - Step 2.14
+**마지막 완료 Step**: Phase 2 - Step 2.14: FeedbackGenerator
+**다음 진행할 Step**: Phase 2 - Step 2.15
 **마지막 업데이트**: 2026-03-10
 
 ---
@@ -63,7 +63,8 @@
 - [x] Step 2.11: EvaluationEngine 1단계 (auto_validate 형식 검증)
 - [x] Step 2.12: EvaluationEngine 2단계 (rule_evaluate 부분점수 6종)
 - [x] Step 2.13: EvaluationEngine 등급 결정 (calc_grade + override)
-- [ ] Step 2.14 ~ 2.17: 세션 관리 (Phase 2b 계속)
+- [x] Step 2.14: FeedbackGenerator (등급별 피드백 선택 + 오류 요약)
+- [ ] Step 2.15 ~ 2.17: 세션 관리 (Phase 2b 계속)
 - [ ] Step 2.18 ~ 2.23: 나머지 패널 (Phase 2c)
 - [ ] Step 2.24 ~ 2.28: AI + 외부API + Validator + 메인페이지 (Phase 2d)
 
@@ -191,6 +192,12 @@
 
 ### Step 2.13: EvaluationEngine 등급 결정 (2026-03-10)
 - 생성/수정한 파일: backend/app/services/evaluation_engine.py (수정 — calc_grade 추가, grade_rules.json 캐싱 로직 추가)
-- 검증 결과: 통과 — 10개 테스트 전체 통과 (3메서드존재/A등급95→A/B등급80→B/필수누락→D강제/중대2→C상한/중대1+A→B/중대1+B→유지/None방어/summary7필드/grade_rules.json로딩), auto_validate·rule_evaluate 회귀 통과, 3메서드 staticmethod+async 확인
+- 검증 결과: 통과 — 11개 항목 전체 통과 (0.기존코드상충없음+I/O형식일치, 1.3메서드존재, 2.시그니처+static+async, 3.A등급95→A, 4.B등급82→B, 5.필수누락→D강제, 6.중대2→C상한, 7.중대1+A→B, 8.D등급45→D, 9.grade_rules.json존재(4키), 10.summary6필드정합성)
 - 특이사항: grade_rules.json의 override_rules(required_field_missing→D, major_errors_2_or_more→C_max) 2개 + 사양 명시 규칙(중대1+A→B) 1개 = 총 3개 override 규칙 적용. grade_rules.json 모듈 로딩 시 1회 캐싱 (scoring_rules.json과 동일 패턴)
+- 다음 Step에 영향: 없음
+
+### Step 2.14: FeedbackGenerator (2026-03-10)
+- 생성/수정한 파일: backend/app/services/feedback_generator.py (신규)
+- 검증 결과: 통과 — 9개 테스트 전체 통과 (staticmethod+async, A→normal, B→minor_error, C→major_error+needs_revision, D→revision, feedbacks=None→기본멘트, incorrect최대3개제한, format_errors분류, 기존서비스import충돌없음)
+- 특이사항: 없음. DB 접근 없는 순수 로직 서비스. scenarios.feedbacks JSONB 구조({normal/minor_error/major_error: {from, text}})와 정합. grade_rules.json의 feedback_mapping(A→normal, B→minor_error, C/D→major_error)과 일치
 - 다음 Step에 영향: 없음
