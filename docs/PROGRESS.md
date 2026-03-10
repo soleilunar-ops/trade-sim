@@ -8,8 +8,8 @@
 
 ## 현재 상태
 
-**현재 Phase**: Phase 1 완료, Phase 2 시작 전
-**마지막 완료 Step**: Phase 1 - Step 1.9: Phase 1 통합 테스트 + Git 커밋 (스키마 정렬 완료)
+**현재 Phase**: Phase 2 진행 중
+**마지막 완료 Step**: Phase 2 - Pydantic 스키마 생성 (21개 스키마, 5개 파일)
 **다음 진행할 Step**: Phase 2 - Step 2.1: 패널 컴포넌트 (FormPanel + DocViewerPanel)
 **마지막 업데이트**: 2026-03-10
 
@@ -48,7 +48,8 @@
 - [x] Step 1.8: 프론트엔드 기초
 - [x] Step 1.9: Phase 1 통합 테스트 + Git 커밋
 
-### Phase 2: 핵심 엔진 ⬜
+### Phase 2: 핵심 엔진 🔧
+- [x] Pydantic 스키마: 21개 (task/scenario/session/submit/chain) — ScenarioPublic 보안 검증 완료
 - [ ] Step 2.1 ~ 2.9: 최소 작동 패널 + 레이아웃 (Phase 2a)
 - [ ] Step 2.10 ~ 2.17: 채점 + 시나리오 + 세션 (Phase 2b)
 - [ ] Step 2.18 ~ 2.23: 나머지 패널 (Phase 2c)
@@ -79,6 +80,8 @@
 | 2 | Phase 0: 외부 데이터 수집 계획 문서 + 데이터 폴더 구조 | 0 |
 | 3 | Phase 0 보완: KST 시간대, CORS 환경변수화, 채점규칙/validator/trade_data스키마 계획 추가 | 0 |
 | 4 | Phase 1: 기반 시스템 완성 - DB 19테이블, JWT인증, 프로필CRUD, 시딩44태스크, 프론트기초 | 1 |
+| 5 | fix: align all models with SYSTEM_ARCHITECTURE original SQL design | 1 |
+| 6 | Phase 2: Pydantic 스키마 21개 생성 (ScenarioPublic 보안 분리) | 2 |
 
 ---
 
