@@ -9,7 +9,7 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 1 완료, Phase 2 시작 전
-**마지막 완료 Step**: Phase 1 - Step 1.9: Phase 1 통합 테스트 + Git 커밋
+**마지막 완료 Step**: Phase 1 - Step 1.9: Phase 1 통합 테스트 + Git 커밋 (스키마 정렬 완료)
 **다음 진행할 Step**: Phase 2 - Step 2.1: 패널 컴포넌트 (FormPanel + DocViewerPanel)
 **마지막 업데이트**: 2026-03-10
 

@@ -14,96 +14,96 @@ from app.models import Task, Chain, ChainTask, SubTask, ReportTemplate
 # ============================================================
 TASKS = [
     # 수출 체인2: 서류·선적
-    {"id": "CI_001", "name": "CI (Commercial Invoice) 작성", "part": "export_doc", "chain_group": "export_chain2", "task_order": 1, "ai_eval_required": False, "panels_used": ["FormPanel", "DocViewerPanel", "GuidePanel"], "estimated_minutes": 30},
-    {"id": "PL_001", "name": "PL (Packing List) 작성", "part": "export_doc", "chain_group": "export_chain2", "task_order": 2, "ai_eval_required": False, "panels_used": ["FormPanel", "DocViewerPanel", "GuidePanel"], "estimated_minutes": 25},
-    {"id": "SI_001", "name": "S/I 작성 + 포워더 Booking", "part": "export_doc", "chain_group": "export_chain2", "task_order": 3, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel", "GuidePanel"], "estimated_minutes": 35},
-    {"id": "CLP_001", "name": "CLP (Container Load Plan) 작성", "part": "export_doc", "chain_group": "export_chain2", "task_order": 4, "ai_eval_required": False, "panels_used": ["FormPanel", "CalcPanel", "GuidePanel"], "estimated_minutes": 25},
-    {"id": "BL_001", "name": "B/L Draft 확인 + Amendment", "part": "export_doc", "chain_group": "export_chain2", "task_order": 5, "ai_eval_required": True, "panels_used": ["ComparePanel", "EmailEditorPanel"], "estimated_minutes": 30},
-    {"id": "SHIP_NOTICE_001", "name": "선적통지", "part": "export_doc", "chain_group": "export_chain2", "task_order": 6, "ai_eval_required": True, "panels_used": ["EmailEditorPanel"], "estimated_minutes": 15},
+    {"id": "CI_001", "name": "CI (Commercial Invoice) 작성", "part": "export_doc", "chain": "export_chain2", "part_order": 1, "ai_eval_required": False, "panels_used": ["FormPanel", "DocViewerPanel", "GuidePanel"], "est_time_min": 20, "est_time_max": 30},
+    {"id": "PL_001", "name": "PL (Packing List) 작성", "part": "export_doc", "chain": "export_chain2", "part_order": 2, "ai_eval_required": False, "panels_used": ["FormPanel", "DocViewerPanel", "GuidePanel"], "est_time_min": 15, "est_time_max": 20},
+    {"id": "SI_001", "name": "S/I 작성 + 포워더 Booking", "part": "export_doc", "chain": "export_chain2", "part_order": 3, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel", "GuidePanel"], "est_time_min": 25, "est_time_max": 35},
+    {"id": "CLP_001", "name": "CLP (Container Load Plan) 작성", "part": "export_doc", "chain": "export_chain2", "part_order": 4, "ai_eval_required": False, "panels_used": ["FormPanel", "CalcPanel", "GuidePanel"], "est_time_min": 15, "est_time_max": 25},
+    {"id": "BL_001", "name": "B/L Draft 확인 + Amendment", "part": "export_doc", "chain": "export_chain2", "part_order": 5, "ai_eval_required": True, "panels_used": ["ComparePanel", "EmailEditorPanel"], "est_time_min": 25, "est_time_max": 35},
+    {"id": "SHIP_NOTICE_001", "name": "선적통지", "part": "export_doc", "chain": "export_chain2", "part_order": 6, "ai_eval_required": True, "panels_used": ["EmailEditorPanel"], "est_time_min": 10, "est_time_max": 15},
 
     # 수출 체인3: 통관
-    {"id": "HS_001", "name": "HS코드 확인", "part": "customs", "chain_group": "export_chain3", "task_order": 1, "ai_eval_required": False, "panels_used": ["TreePanel", "FormPanel", "GuidePanel"], "estimated_minutes": 30},
-    {"id": "EX_REQ_001", "name": "수출요건 확인 (전략물자 포함)", "part": "customs", "chain_group": "export_chain3", "task_order": 2, "ai_eval_required": False, "panels_used": ["FormPanel", "GuidePanel"], "estimated_minutes": 25},
-    {"id": "EX_DEC_001", "name": "수출신고서 작성", "part": "customs", "chain_group": "export_chain3", "task_order": 3, "ai_eval_required": False, "panels_used": ["FormPanel", "DocViewerPanel", "CalcPanel", "GuidePanel", "EventBar"], "estimated_minutes": 45},
+    {"id": "HS_001", "name": "HS코드 확인", "part": "customs", "chain": "export_chain3", "part_order": 1, "ai_eval_required": False, "panels_used": ["TreePanel", "FormPanel", "GuidePanel"], "est_time_min": 20, "est_time_max": 30},
+    {"id": "EX_REQ_001", "name": "수출요건 확인 (전략물자 포함)", "part": "customs", "chain": "export_chain3", "part_order": 2, "ai_eval_required": False, "panels_used": ["FormPanel", "GuidePanel"], "est_time_min": 15, "est_time_max": 20},
+    {"id": "EX_DEC_001", "name": "수출신고서 작성", "part": "customs", "chain": "export_chain3", "part_order": 3, "ai_eval_required": False, "panels_used": ["FormPanel", "DocViewerPanel", "CalcPanel", "GuidePanel", "EventBar"], "est_time_min": 30, "est_time_max": 45},
 
     # 수출 체인1: 영업·계약
-    {"id": "MARKET_001", "name": "해외시장조사", "part": "sales", "chain_group": "export_chain1", "task_order": 1, "ai_eval_required": True, "panels_used": ["FormPanel", "ReportPanel"], "estimated_minutes": 40},
-    {"id": "BUYER_001", "name": "바이어 선별 + 팔로업", "part": "sales", "chain_group": "export_chain1", "task_order": 2, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel"], "estimated_minutes": 35},
-    {"id": "PI_001", "name": "PI 작성 + 가격 네고", "part": "sales", "chain_group": "export_chain1", "task_order": 3, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel", "ChatPanel", "ReportPanel"], "estimated_minutes": 45},
-    {"id": "CONTRACT_001", "name": "수출계약 검토", "part": "sales", "chain_group": "export_chain1", "task_order": 4, "ai_eval_required": True, "panels_used": ["ComparePanel", "EmailEditorPanel"], "estimated_minutes": 35},
-    {"id": "ORDER_001", "name": "오더관리", "part": "sales", "chain_group": "export_chain1", "task_order": 5, "ai_eval_required": False, "panels_used": ["FormPanel", "EmailEditorPanel", "EventBar"], "estimated_minutes": 30},
+    {"id": "MARKET_001", "name": "해외시장조사", "part": "sales", "chain": "export_chain1", "part_order": 1, "ai_eval_required": True, "panels_used": ["FormPanel", "ReportPanel"], "est_time_min": 30, "est_time_max": 45},
+    {"id": "BUYER_001", "name": "바이어 선별 + 팔로업", "part": "sales", "chain": "export_chain1", "part_order": 2, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel"], "est_time_min": 30, "est_time_max": 45},
+    {"id": "PI_001", "name": "PI 작성 + 가격 네고", "part": "sales", "chain": "export_chain1", "part_order": 3, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel", "ChatPanel", "ReportPanel"], "est_time_min": 40, "est_time_max": 60},
+    {"id": "CONTRACT_001", "name": "수출계약 검토", "part": "sales", "chain": "export_chain1", "part_order": 4, "ai_eval_required": True, "panels_used": ["ComparePanel", "EmailEditorPanel"], "est_time_min": 30, "est_time_max": 40},
+    {"id": "ORDER_001", "name": "오더관리", "part": "sales", "chain": "export_chain1", "part_order": 5, "ai_eval_required": False, "panels_used": ["FormPanel", "EmailEditorPanel", "EventBar"], "est_time_min": 30, "est_time_max": 40},
 
     # 수출 체인4: FTA·원산지
-    {"id": "PSR_001", "name": "PSR 판정 (BOM 기반)", "part": "fta", "chain_group": "export_chain4", "task_order": 1, "ai_eval_required": False, "panels_used": ["CalcPanel", "FormPanel", "GuidePanel"], "estimated_minutes": 40},
-    {"id": "OC_001", "name": "원산지확인서 수집", "part": "fta", "chain_group": "export_chain4", "task_order": 2, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel", "ComparePanel"], "estimated_minutes": 35},
-    {"id": "CO_001", "name": "C/O 발급", "part": "fta", "chain_group": "export_chain4", "task_order": 3, "ai_eval_required": False, "panels_used": ["FormPanel", "GuidePanel"], "estimated_minutes": 25},
+    {"id": "PSR_001", "name": "PSR 판정 (BOM 기반)", "part": "fta", "chain": "export_chain4", "part_order": 1, "ai_eval_required": False, "panels_used": ["CalcPanel", "FormPanel", "GuidePanel"], "est_time_min": 30, "est_time_max": 40},
+    {"id": "OC_001", "name": "원산지확인서 수집", "part": "fta", "chain": "export_chain4", "part_order": 2, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel", "ComparePanel"], "est_time_min": 20, "est_time_max": 30},
+    {"id": "CO_001", "name": "C/O 발급", "part": "fta", "chain": "export_chain4", "part_order": 3, "ai_eval_required": False, "panels_used": ["FormPanel", "GuidePanel"], "est_time_min": 20, "est_time_max": 30},
 
     # 수출 체인5: 대금·마무리
-    {"id": "DOC_SET_001", "name": "서류세트 구성 (L/C건)", "part": "payment", "chain_group": "export_chain5", "task_order": 1, "ai_eval_required": False, "panels_used": ["ComparePanel", "FormPanel"], "estimated_minutes": 30},
-    {"id": "PAYMENT_001", "name": "대금수령(T/T) or 은행네고(L/C)", "part": "payment", "chain_group": "export_chain5", "task_order": 2, "ai_eval_required": False, "panels_used": ["FormPanel", "DocViewerPanel", "ComparePanel"], "estimated_minutes": 35},
-    {"id": "DRAWBACK_001", "name": "관세환급 + 회계처리", "part": "payment", "chain_group": "export_chain5", "task_order": 3, "ai_eval_required": False, "panels_used": ["CalcPanel", "FormPanel"], "estimated_minutes": 30},
+    {"id": "DOC_SET_001", "name": "서류세트 구성 (L/C건)", "part": "payment", "chain": "export_chain5", "part_order": 1, "ai_eval_required": False, "panels_used": ["ComparePanel", "FormPanel"], "est_time_min": 20, "est_time_max": 30},
+    {"id": "PAYMENT_001", "name": "대금수령(T/T) or 은행네고(L/C)", "part": "payment", "chain": "export_chain5", "part_order": 2, "ai_eval_required": False, "panels_used": ["FormPanel", "DocViewerPanel", "ComparePanel"], "est_time_min": 25, "est_time_max": 35},
+    {"id": "DRAWBACK_001", "name": "관세환급 + 회계처리", "part": "payment", "chain": "export_chain5", "part_order": 3, "ai_eval_required": False, "panels_used": ["CalcPanel", "FormPanel"], "est_time_min": 20, "est_time_max": 30},
 
     # 공통: 이메일
-    {"id": "EMAIL_001", "name": "무역 영문이메일 (20+ 상황)", "part": "email", "chain_group": None, "task_order": 1, "ai_eval_required": True, "panels_used": ["EmailEditorPanel", "DocViewerPanel"], "estimated_minutes": 20},
+    {"id": "EMAIL_001", "name": "무역 영문이메일 (20+ 상황)", "part": "email", "chain": "common_email", "part_order": 1, "ai_eval_required": True, "panels_used": ["EmailEditorPanel", "DocViewerPanel"], "est_time_min": 15, "est_time_max": 20},
 
     # 수입 체인A: 계약·발주
-    {"id": "IM_CONTRACT_001", "name": "수입계약 + 결제조건 결정", "part": "import_contract", "chain_group": "import_chainA", "task_order": 1, "ai_eval_required": False, "panels_used": ["FormPanel", "DocViewerPanel"], "estimated_minutes": 30},
-    {"id": "LC_001", "name": "L/C 개설 or T/T 송금", "part": "import_contract", "chain_group": "import_chainA", "task_order": 2, "ai_eval_required": False, "panels_used": ["FormPanel", "DocViewerPanel", "GuidePanel"], "estimated_minutes": 35},
-    {"id": "PURCHASE_CERT_001", "name": "구매확인서", "part": "import_contract", "chain_group": "import_chainA", "task_order": 3, "ai_eval_required": False, "panels_used": ["FormPanel", "GuidePanel"], "estimated_minutes": 20},
+    {"id": "IM_CONTRACT_001", "name": "수입계약 + 결제조건 결정", "part": "import_contract", "chain": "import_chainA", "part_order": 1, "ai_eval_required": False, "panels_used": ["FormPanel", "DocViewerPanel"], "est_time_min": 20, "est_time_max": 30},
+    {"id": "LC_001", "name": "L/C 개설 or T/T 송금", "part": "import_contract", "chain": "import_chainA", "part_order": 2, "ai_eval_required": False, "panels_used": ["FormPanel", "DocViewerPanel", "GuidePanel"], "est_time_min": 25, "est_time_max": 35},
+    {"id": "PURCHASE_CERT_001", "name": "구매확인서", "part": "import_contract", "chain": "import_chainA", "part_order": 3, "ai_eval_required": False, "panels_used": ["FormPanel", "GuidePanel"], "est_time_min": 15, "est_time_max": 20},
 
     # 수입 체인B: 수입통관
-    {"id": "IM_REQ_001", "name": "수입요건 확인", "part": "import_customs", "chain_group": "import_chainB", "task_order": 1, "ai_eval_required": False, "panels_used": ["FormPanel", "GuidePanel"], "estimated_minutes": 25},
-    {"id": "IM_DEC_001", "name": "수입신고서 + 과세가격 + 세액산출", "part": "import_customs", "chain_group": "import_chainB", "task_order": 2, "ai_eval_required": False, "panels_used": ["FormPanel", "CalcPanel", "DocViewerPanel", "GuidePanel"], "estimated_minutes": 50},
-    {"id": "BONDED_001", "name": "보세화물 관리", "part": "import_customs", "chain_group": "import_chainB", "task_order": 3, "ai_eval_required": False, "panels_used": ["FormPanel", "CalcPanel"], "estimated_minutes": 20},
+    {"id": "IM_REQ_001", "name": "수입요건 확인", "part": "import_customs", "chain": "import_chainB", "part_order": 1, "ai_eval_required": False, "panels_used": ["FormPanel", "GuidePanel"], "est_time_min": 15, "est_time_max": 20},
+    {"id": "IM_DEC_001", "name": "수입신고서 + 과세가격 + 세액산출", "part": "import_customs", "chain": "import_chainB", "part_order": 2, "ai_eval_required": False, "panels_used": ["FormPanel", "CalcPanel", "DocViewerPanel", "GuidePanel"], "est_time_min": 40, "est_time_max": 50},
+    {"id": "BONDED_001", "name": "보세화물 관리", "part": "import_customs", "chain": "import_chainB", "part_order": 3, "ai_eval_required": False, "panels_used": ["FormPanel", "CalcPanel"], "est_time_min": 15, "est_time_max": 20},
 
     # 수입 체인C: 물류·입고
-    {"id": "CARGO_TRACK_001", "name": "화물 추적 + 이슈 대응", "part": "import_logistics", "chain_group": "import_chainC", "task_order": 1, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel", "EventBar"], "estimated_minutes": 25},
-    {"id": "DO_001", "name": "D/O 교환 + 내륙운송", "part": "import_logistics", "chain_group": "import_chainC", "task_order": 2, "ai_eval_required": False, "panels_used": ["FormPanel", "CalcPanel"], "estimated_minutes": 25},
-    {"id": "DEMURRAGE_001", "name": "Demurrage 관리", "part": "import_logistics", "chain_group": "import_chainC", "task_order": 3, "ai_eval_required": True, "panels_used": ["CalcPanel", "EmailEditorPanel"], "estimated_minutes": 25},
-    {"id": "INSPECT_001", "name": "화물 검수 (보험청구)", "part": "import_logistics", "chain_group": "import_chainC", "task_order": 4, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel", "ReportPanel"], "estimated_minutes": 30},
+    {"id": "CARGO_TRACK_001", "name": "화물 추적 + 이슈 대응", "part": "import_logistics", "chain": "import_chainC", "part_order": 1, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel", "EventBar"], "est_time_min": 20, "est_time_max": 25},
+    {"id": "DO_001", "name": "D/O 교환 + 내륙운송", "part": "import_logistics", "chain": "import_chainC", "part_order": 2, "ai_eval_required": False, "panels_used": ["FormPanel", "CalcPanel"], "est_time_min": 20, "est_time_max": 25},
+    {"id": "DEMURRAGE_001", "name": "Demurrage 관리", "part": "import_logistics", "chain": "import_chainC", "part_order": 3, "ai_eval_required": True, "panels_used": ["CalcPanel", "EmailEditorPanel"], "est_time_min": 20, "est_time_max": 25},
+    {"id": "INSPECT_001", "name": "화물 검수 (보험청구)", "part": "import_logistics", "chain": "import_chainC", "part_order": 4, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel", "ReportPanel"], "est_time_min": 25, "est_time_max": 30},
 
     # 수입 체인D: 정산
-    {"id": "IM_ACCT_001", "name": "수입 회계처리", "part": "import_settlement", "chain_group": "import_chainD", "task_order": 1, "ai_eval_required": False, "panels_used": ["CalcPanel", "FormPanel"], "estimated_minutes": 30},
-    {"id": "IM_COST_001", "name": "수입원가 분석 보고", "part": "import_settlement", "chain_group": "import_chainD", "task_order": 2, "ai_eval_required": True, "panels_used": ["CalcPanel", "ReportPanel", "ChartPanel"], "estimated_minutes": 35},
+    {"id": "IM_ACCT_001", "name": "수입 회계처리", "part": "import_settlement", "chain": "import_chainD", "part_order": 1, "ai_eval_required": False, "panels_used": ["CalcPanel", "FormPanel"], "est_time_min": 25, "est_time_max": 30},
+    {"id": "IM_COST_001", "name": "수입원가 분석 보고", "part": "import_settlement", "chain": "import_chainD", "part_order": 2, "ai_eval_required": True, "panels_used": ["CalcPanel", "ReportPanel", "ChartPanel"], "est_time_min": 30, "est_time_max": 35},
 
     # 공통: 환율관리
-    {"id": "FX_EXPOSURE_001", "name": "환노출 분석", "part": "fx", "chain_group": None, "task_order": 1, "ai_eval_required": False, "panels_used": ["CalcPanel", "ChartPanel", "ReportPanel"], "estimated_minutes": 35},
-    {"id": "FX_HEDGE_001", "name": "선물환 헤지", "part": "fx", "chain_group": None, "task_order": 2, "ai_eval_required": False, "panels_used": ["CalcPanel", "ChartPanel", "FormPanel"], "estimated_minutes": 30},
-    {"id": "FX_REPORT_001", "name": "외국환거래 신고", "part": "fx", "chain_group": None, "task_order": 3, "ai_eval_required": False, "panels_used": ["FormPanel", "GuidePanel"], "estimated_minutes": 20},
+    {"id": "FX_EXPOSURE_001", "name": "환노출 분석", "part": "fx", "chain": "common_fx", "part_order": 1, "ai_eval_required": False, "panels_used": ["CalcPanel", "ChartPanel", "ReportPanel"], "est_time_min": 30, "est_time_max": 35},
+    {"id": "FX_HEDGE_001", "name": "선물환 헤지", "part": "fx", "chain": "common_fx", "part_order": 2, "ai_eval_required": False, "panels_used": ["CalcPanel", "ChartPanel", "FormPanel"], "est_time_min": 25, "est_time_max": 30},
+    {"id": "FX_REPORT_001", "name": "외국환거래 신고", "part": "fx", "chain": "common_fx", "part_order": 3, "ai_eval_required": False, "panels_used": ["FormPanel", "GuidePanel"], "est_time_min": 15, "est_time_max": 20},
 
     # 공통: 이슈대응
-    {"id": "CLAIM_001", "name": "클레임 대응", "part": "issue", "chain_group": None, "task_order": 1, "ai_eval_required": True, "panels_used": ["FormPanel", "ChatPanel", "EmailEditorPanel", "ReportPanel"], "estimated_minutes": 40},
-    {"id": "OV_001", "name": "원산지 검증 대응", "part": "issue", "chain_group": None, "task_order": 2, "ai_eval_required": True, "panels_used": ["FormPanel", "DocViewerPanel", "ReportPanel"], "estimated_minutes": 35},
+    {"id": "CLAIM_001", "name": "클레임 대응", "part": "issue", "chain": "common_issue", "part_order": 1, "ai_eval_required": True, "panels_used": ["FormPanel", "ChatPanel", "EmailEditorPanel", "ReportPanel"], "est_time_min": 35, "est_time_max": 40},
+    {"id": "OV_001", "name": "원산지 검증 대응", "part": "issue", "chain": "common_issue", "part_order": 2, "ai_eval_required": True, "panels_used": ["FormPanel", "DocViewerPanel", "ReportPanel"], "est_time_min": 30, "est_time_max": 35},
 
     # 공통: 보고서
-    {"id": "EXHIBIT_001", "name": "전시회 후속 업무 + 보고", "part": "report", "chain_group": None, "task_order": 1, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel", "ReportPanel"], "estimated_minutes": 35},
-    {"id": "PERF_001", "name": "실적분석/보고", "part": "report", "chain_group": None, "task_order": 2, "ai_eval_required": True, "panels_used": ["CalcPanel", "ChartPanel", "ReportPanel"], "estimated_minutes": 40},
-    {"id": "DORMANT_001", "name": "휴면 바이어 재활성화", "part": "report", "chain_group": None, "task_order": 3, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel"], "estimated_minutes": 25},
+    {"id": "EXHIBIT_001", "name": "전시회 후속 업무 + 보고", "part": "report", "chain": "common_report", "part_order": 1, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel", "ReportPanel"], "est_time_min": 30, "est_time_max": 35},
+    {"id": "PERF_001", "name": "실적분석/보고", "part": "report", "chain": "common_report", "part_order": 2, "ai_eval_required": True, "panels_used": ["CalcPanel", "ChartPanel", "ReportPanel"], "est_time_min": 35, "est_time_max": 40},
+    {"id": "DORMANT_001", "name": "휴면 바이어 재활성화", "part": "report", "chain": "common_report", "part_order": 3, "ai_eval_required": True, "panels_used": ["FormPanel", "EmailEditorPanel"], "est_time_min": 20, "est_time_max": 25},
 
     # 심화 모듈
-    {"id": "AEO_001", "name": "인증수출자 자체평가", "part": "advanced", "chain_group": None, "task_order": 1, "is_advanced": True, "ai_eval_required": False, "panels_used": ["FormPanel", "GuidePanel"], "estimated_minutes": 45},
-    {"id": "AMEND_DEC_001", "name": "수정신고/경정청구", "part": "advanced", "chain_group": None, "task_order": 2, "is_advanced": True, "ai_eval_required": False, "panels_used": ["FormPanel", "CalcPanel"], "estimated_minutes": 35},
-    {"id": "BIZ_PLAN_001", "name": "사업계획서 (과장급 한정)", "part": "advanced", "chain_group": None, "task_order": 3, "is_advanced": True, "ai_eval_required": True, "panels_used": ["ReportPanel"], "estimated_minutes": 60},
+    {"id": "AEO_001", "name": "인증수출자 자체평가", "part": "advanced", "chain": "common_advanced", "part_order": 1, "is_advanced": True, "ai_eval_required": False, "panels_used": ["FormPanel", "GuidePanel"], "est_time_min": 35, "est_time_max": 45},
+    {"id": "AMEND_DEC_001", "name": "수정신고/경정청구", "part": "advanced", "chain": "common_advanced", "part_order": 2, "is_advanced": True, "ai_eval_required": False, "panels_used": ["FormPanel", "CalcPanel"], "est_time_min": 25, "est_time_max": 35},
+    {"id": "BIZ_PLAN_001", "name": "사업계획서 (과장급 한정)", "part": "advanced", "chain": "common_advanced", "part_order": 3, "is_advanced": True, "ai_eval_required": True, "panels_used": ["ReportPanel"], "est_time_min": 50, "est_time_max": 60},
 ]
 
 # ============================================================
 # 14개 체인 데이터
 # ============================================================
 CHAINS = [
-    {"id": "export_chain1", "name": "수출 체인1: 영업·계약", "chain_type": "export", "chain_order": 1},
-    {"id": "export_chain2", "name": "수출 체인2: 서류·선적", "chain_type": "export", "chain_order": 2},
-    {"id": "export_chain3", "name": "수출 체인3: 통관", "chain_type": "export", "chain_order": 3},
-    {"id": "export_chain4", "name": "수출 체인4: FTA·원산지", "chain_type": "export", "chain_order": 4},
-    {"id": "export_chain5", "name": "수출 체인5: 대금·마무리", "chain_type": "export", "chain_order": 5},
-    {"id": "import_chainA", "name": "수입 체인A: 계약·발주", "chain_type": "import", "chain_order": 1},
-    {"id": "import_chainB", "name": "수입 체인B: 수입통관", "chain_type": "import", "chain_order": 2},
-    {"id": "import_chainC", "name": "수입 체인C: 물류·입고", "chain_type": "import", "chain_order": 3},
-    {"id": "import_chainD", "name": "수입 체인D: 정산", "chain_type": "import", "chain_order": 4},
-    {"id": "common_email", "name": "공통: 이메일", "chain_type": "common", "chain_order": 1},
-    {"id": "common_fx", "name": "공통: 환율관리", "chain_type": "common", "chain_order": 2},
-    {"id": "common_issue", "name": "공통: 이슈대응", "chain_type": "common", "chain_order": 3},
-    {"id": "common_report", "name": "공통: 보고서", "chain_type": "common", "chain_order": 4},
-    {"id": "common_advanced", "name": "심화 모듈", "chain_type": "common", "chain_order": 5},
+    {"id": "export_chain1", "name": "수출 체인1: 영업·계약", "flow_type": "export", "chain_order": 1},
+    {"id": "export_chain2", "name": "수출 체인2: 서류·선적", "flow_type": "export", "chain_order": 2},
+    {"id": "export_chain3", "name": "수출 체인3: 통관", "flow_type": "export", "chain_order": 3},
+    {"id": "export_chain4", "name": "수출 체인4: FTA·원산지", "flow_type": "export", "chain_order": 4},
+    {"id": "export_chain5", "name": "수출 체인5: 대금·마무리", "flow_type": "export", "chain_order": 5},
+    {"id": "import_chainA", "name": "수입 체인A: 계약·발주", "flow_type": "import", "chain_order": 1},
+    {"id": "import_chainB", "name": "수입 체인B: 수입통관", "flow_type": "import", "chain_order": 2},
+    {"id": "import_chainC", "name": "수입 체인C: 물류·입고", "flow_type": "import", "chain_order": 3},
+    {"id": "import_chainD", "name": "수입 체인D: 정산", "flow_type": "import", "chain_order": 4},
+    {"id": "common_email", "name": "공통: 이메일", "flow_type": "common", "chain_order": 1},
+    {"id": "common_fx", "name": "공통: 환율관리", "flow_type": "common", "chain_order": 2},
+    {"id": "common_issue", "name": "공통: 이슈대응", "flow_type": "common", "chain_order": 3},
+    {"id": "common_report", "name": "공통: 보고서", "flow_type": "common", "chain_order": 4},
+    {"id": "common_advanced", "name": "심화 모듈", "flow_type": "common", "chain_order": 5},
 ]
 
 # 체인-태스크 매핑 (chain_id → task_ids 순서대로)
@@ -128,26 +128,26 @@ CHAIN_TASKS = {
 # 이메일 하위 태스크 20개
 # ============================================================
 SUB_TASKS = [
-    {"id": "EMAIL_SUB_01", "task_id": "EMAIL_001", "name": "첫 거래 제안 (Cold Email)", "sub_order": 1},
-    {"id": "EMAIL_SUB_02", "task_id": "EMAIL_001", "name": "가격 문의 답변", "sub_order": 2},
-    {"id": "EMAIL_SUB_03", "task_id": "EMAIL_001", "name": "견적서(PI) 발송", "sub_order": 3},
-    {"id": "EMAIL_SUB_04", "task_id": "EMAIL_001", "name": "가격 네고 대응", "sub_order": 4},
-    {"id": "EMAIL_SUB_05", "task_id": "EMAIL_001", "name": "발주(PO) 확인 회신", "sub_order": 5},
-    {"id": "EMAIL_SUB_06", "task_id": "EMAIL_001", "name": "선적 지연 통보", "sub_order": 6},
-    {"id": "EMAIL_SUB_07", "task_id": "EMAIL_001", "name": "선적서류 송부", "sub_order": 7},
-    {"id": "EMAIL_SUB_08", "task_id": "EMAIL_001", "name": "대금 결제 요청", "sub_order": 8},
-    {"id": "EMAIL_SUB_09", "task_id": "EMAIL_001", "name": "클레임 접수 및 초기 대응", "sub_order": 9},
-    {"id": "EMAIL_SUB_10", "task_id": "EMAIL_001", "name": "품질 이슈 해결 제안", "sub_order": 10},
-    {"id": "EMAIL_SUB_11", "task_id": "EMAIL_001", "name": "포워더에게 Booking 요청", "sub_order": 11},
-    {"id": "EMAIL_SUB_12", "task_id": "EMAIL_001", "name": "B/L Amendment 요청", "sub_order": 12},
-    {"id": "EMAIL_SUB_13", "task_id": "EMAIL_001", "name": "전시회 참관 후 팔로업", "sub_order": 13},
-    {"id": "EMAIL_SUB_14", "task_id": "EMAIL_001", "name": "신규 제품 소개", "sub_order": 14},
-    {"id": "EMAIL_SUB_15", "task_id": "EMAIL_001", "name": "납기 확인 요청", "sub_order": 15},
-    {"id": "EMAIL_SUB_16", "task_id": "EMAIL_001", "name": "L/C 조건 수정 요청", "sub_order": 16},
-    {"id": "EMAIL_SUB_17", "task_id": "EMAIL_001", "name": "원산지증명서 요청", "sub_order": 17},
-    {"id": "EMAIL_SUB_18", "task_id": "EMAIL_001", "name": "Demurrage 연장 요청", "sub_order": 18},
-    {"id": "EMAIL_SUB_19", "task_id": "EMAIL_001", "name": "거래 종료/일시 중단 통보", "sub_order": 19},
-    {"id": "EMAIL_SUB_20", "task_id": "EMAIL_001", "name": "감사 인사 + 차기 거래 제안", "sub_order": 20},
+    {"id": "EMAIL_SUB_01", "parent_task_id": "EMAIL_001", "name": "첫 거래 제안 (Cold Email)", "sub_order": 1},
+    {"id": "EMAIL_SUB_02", "parent_task_id": "EMAIL_001", "name": "가격 문의 답변", "sub_order": 2},
+    {"id": "EMAIL_SUB_03", "parent_task_id": "EMAIL_001", "name": "견적서(PI) 발송", "sub_order": 3},
+    {"id": "EMAIL_SUB_04", "parent_task_id": "EMAIL_001", "name": "가격 네고 대응", "sub_order": 4},
+    {"id": "EMAIL_SUB_05", "parent_task_id": "EMAIL_001", "name": "발주(PO) 확인 회신", "sub_order": 5},
+    {"id": "EMAIL_SUB_06", "parent_task_id": "EMAIL_001", "name": "선적 지연 통보", "sub_order": 6},
+    {"id": "EMAIL_SUB_07", "parent_task_id": "EMAIL_001", "name": "선적서류 송부", "sub_order": 7},
+    {"id": "EMAIL_SUB_08", "parent_task_id": "EMAIL_001", "name": "대금 결제 요청", "sub_order": 8},
+    {"id": "EMAIL_SUB_09", "parent_task_id": "EMAIL_001", "name": "클레임 접수 및 초기 대응", "sub_order": 9},
+    {"id": "EMAIL_SUB_10", "parent_task_id": "EMAIL_001", "name": "품질 이슈 해결 제안", "sub_order": 10},
+    {"id": "EMAIL_SUB_11", "parent_task_id": "EMAIL_001", "name": "포워더에게 Booking 요청", "sub_order": 11},
+    {"id": "EMAIL_SUB_12", "parent_task_id": "EMAIL_001", "name": "B/L Amendment 요청", "sub_order": 12},
+    {"id": "EMAIL_SUB_13", "parent_task_id": "EMAIL_001", "name": "전시회 참관 후 팔로업", "sub_order": 13},
+    {"id": "EMAIL_SUB_14", "parent_task_id": "EMAIL_001", "name": "신규 제품 소개", "sub_order": 14},
+    {"id": "EMAIL_SUB_15", "parent_task_id": "EMAIL_001", "name": "납기 확인 요청", "sub_order": 15},
+    {"id": "EMAIL_SUB_16", "parent_task_id": "EMAIL_001", "name": "L/C 조건 수정 요청", "sub_order": 16},
+    {"id": "EMAIL_SUB_17", "parent_task_id": "EMAIL_001", "name": "원산지증명서 요청", "sub_order": 17},
+    {"id": "EMAIL_SUB_18", "parent_task_id": "EMAIL_001", "name": "Demurrage 연장 요청", "sub_order": 18},
+    {"id": "EMAIL_SUB_19", "parent_task_id": "EMAIL_001", "name": "거래 종료/일시 중단 통보", "sub_order": 19},
+    {"id": "EMAIL_SUB_20", "parent_task_id": "EMAIL_001", "name": "감사 인사 + 차기 거래 제안", "sub_order": 20},
 ]
 
 # ============================================================

@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import String, Boolean, ForeignKey
+from sqlalchemy import String, ForeignKey, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
@@ -13,7 +13,11 @@ class TaskFieldMapping(Base):
     field_key: Mapped[str] = mapped_column(String(100), nullable=False)
     source_doc: Mapped[str] = mapped_column(String(50), nullable=False)  # PI, CONTRACT, PO 등
     source_field: Mapped[str] = mapped_column(String(100), nullable=False)
-    highlight: Mapped[bool] = mapped_column(Boolean, default=True)
+    highlight_color: Mapped[str] = mapped_column(String(20), default="yellow")
+
+    __table_args__ = (
+        UniqueConstraint("task_id", "field_key"),
+    )
 
     # Relationships
     task: Mapped["Task"] = relationship("Task", back_populates="field_mappings")

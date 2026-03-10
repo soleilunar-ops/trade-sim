@@ -14,8 +14,11 @@ class TradeSession(Base):
     profile_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("user_profiles.id"), nullable=False)
     chain_id: Mapped[str | None] = mapped_column(String(50), ForeignKey("chains.id"), nullable=True)
     current_task_id: Mapped[str | None] = mapped_column(String(50), ForeignKey("tasks.id"), nullable=True)
+    session_type: Mapped[str] = mapped_column(String(20), nullable=False, default="individual")
     trade_data: Mapped[dict | None] = mapped_column(JSONB, nullable=True)  # 거래 데이터 객체
     draft_data: Mapped[dict | None] = mapped_column(JSONB, nullable=True)  # 자동저장 임시 데이터
+    draft_task_id: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    draft_updated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     status: Mapped[str] = mapped_column(String(20), default="active")  # active, completed, abandoned
     current_step: Mapped[int] = mapped_column(Integer, default=1)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

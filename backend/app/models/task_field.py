@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import String, Integer, Boolean, Text, ForeignKey, Index
+from sqlalchemy import String, Integer, Boolean, Text, ForeignKey, Index, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
@@ -20,8 +20,11 @@ class TaskField(Base):
     options: Mapped[dict | None] = mapped_column(JSONB, nullable=True)  # select 타입용 선택지
     placeholder: Mapped[str | None] = mapped_column(String(300), nullable=True)
     help_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    calculation: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    section: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
     __table_args__ = (
+        UniqueConstraint("task_id", "field_key"),
         Index("ix_task_fields_task_id", "task_id"),
     )
 

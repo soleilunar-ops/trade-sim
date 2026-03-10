@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import String, Text, DateTime, Index, func
+from sqlalchemy import String, Text, DateTime, Index, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 from app.database import Base
@@ -15,8 +15,9 @@ class ExternalDataCache(Base):
     data_value: Mapped[dict] = mapped_column(JSONB, nullable=False)
     source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     fetched_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-    expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
     __table_args__ = (
+        UniqueConstraint("data_type", "data_key"),
         Index("ix_external_data_type_key", "data_type", "data_key"),
     )
