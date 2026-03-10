@@ -15,6 +15,7 @@ from app.services.scenario_engine import ScenarioEngine
 from app.services.evaluation_engine import EvaluationEngine
 from app.services.feedback_generator import FeedbackGenerator
 from app.services.guide_engine import GuideEngine
+from app.services.trade_data_manager import TradeDataManager
 from app.schemas.submit import SubmitRequest
 
 router = APIRouter(prefix="/api/submit", tags=["submit"])
@@ -147,7 +148,11 @@ async def submit_task(
         db, current_user.id, profile.id, task_id, auto_result, rule_result
     )
 
-    # TODO: Step 2.17 — trade_data 업데이트 (체인 모드)
+    # trade_data 업데이트 (Step 2.17, 체인 모드)
+    if req.session_id:
+        await TradeDataManager.update_trade_data(
+            db, req.session_id, task_id, req.submitted_data
+        )
 
     await db.commit()
     await db.refresh(task_result)

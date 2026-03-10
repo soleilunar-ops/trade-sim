@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 2 진행 중
-**마지막 완료 Step**: Phase 2 - Step 2.16: GuideEngine + API
-**다음 진행할 Step**: Phase 2 - Step 2.17
+**마지막 완료 Step**: Phase 2 - Step 2.17: TradeDataManager + 세션 API
+**다음 진행할 Step**: Phase 2 - Step 2.18
 **마지막 업데이트**: 2026-03-10
 
 ---
@@ -66,7 +66,7 @@
 - [x] Step 2.14: FeedbackGenerator (등급별 피드백 선택 + 오류 요약)
 - [x] Step 2.15: POST /submit API (채점 파이프라인 통합 + 결과 저장)
 - [x] Step 2.16: GuideEngine (레벨 조회/조절) + guide API + submit 연동
-- [ ] Step 2.17: trade_data 업데이트 (Phase 2b 계속)
+- [x] Step 2.17: TradeDataManager + 세션 API (자동저장/복원/trade_data) + submit 연동
 - [ ] Step 2.18 ~ 2.23: 나머지 패널 (Phase 2c)
 - [ ] Step 2.24 ~ 2.28: AI + 외부API + Validator + 메인페이지 (Phase 2d)
 
@@ -112,6 +112,7 @@
 | 19 | Step 2.14: FeedbackGenerator (등급별 피드백 선택 + 오류 요약) | 2 |
 | 20 | Step 2.15: POST /submit API (채점 파이프라인 통합 + 결과 저장) | 2 |
 | 21 | Step 2.16: GuideEngine + guide API + submit 연동 | 2 |
+| 22 | Step 2.17: TradeDataManager + 세션 API + submit 연동 | 2 |
 
 ---
 
@@ -216,6 +217,12 @@
 
 ### Step 2.16: GuideEngine + API (2026-03-10)
 - 생성/수정한 파일: backend/app/services/guide_engine.py (신규), backend/app/routers/guide.py (신규), backend/app/main.py (라우터 등록), backend/app/routers/submit.py (GuideEngine.update_levels 연동)
-- 검증 결과: 통과 — E2E 테스트 성공. 제출 후 가이드 레벨 자동 조절 확인 (정답→레벨-1, 대오류→레벨+1(cap 3), 연속정답→누적감소), GET /api/guide/{task_id}/levels 정상 반환, PUT /api/guide/toggle 정상 동작
+- 검증 결과: 통과 — 7개 항목 전체 통과 (0.기존코드상충없음+신규2파일+URL충돌없음+TODO교체완료, 1.import+main등록, 2.get_levels·update_levels시그니처+static+async, 3.엔드포인트2개(GET+PUT), 4.UserGuideLevel6컬럼, 5.guide_level범위체크(0~3), 6.submit.py연동(import+호출+TODO교체)). E2E: 정답→레벨-1, 대오류→+1(cap3), 연속정답→누적감소
 - 특이사항: 1건 수정 — submit.py에서 GuideEngine.update_levels()를 db.commit() 전으로 이동 (flush만으로는 별도 트랜잭션 필요). UserProfile에 guide_enabled 컬럼 없음 → toggle_guide는 클라이언트 측 관리 (서버는 echo). upsert는 pg_insert + on_conflict_do_update(index_elements) 사용 (constraint name이 auto-generated이므로)
+- 다음 Step에 영향: 없음
+
+### Step 2.17: TradeDataManager + 세션 API (2026-03-10)
+- 생성/수정한 파일: backend/app/services/trade_data_manager.py (신규), backend/app/routers/sessions.py (신규), backend/app/main.py (라우터 등록), backend/app/routers/submit.py (TradeDataManager.update_trade_data 연동)
+- 검증 결과: 통과 — E2E 10개 항목 전체 통과 (세션생성, 조회(trade_data 13키), 자동저장, 복원, Optimistic locking 409, 세션업데이트, default-data, submit→trade_data[ci] 연동, 체인모드 조건분기)
+- 특이사항: (1) trade_data_schema.json에서 top_level_keys 13개를 모듈 로딩 시 캐싱 (_INITIAL_TRADE_DATA). (2) _TASK_KEY_MAP으로 task_id→trade_data 최상위 키 매핑 (CI_001→"ci" 등). (3) Optimistic locking: client_updated_at vs server draft_updated_at 비교 (409 conflict). (4) submit.py에서 session_id 존재 시에만 trade_data 업데이트 (체인 모드 조건). (5) get_default_data는 ScenarioEngine.generate_default_data 위임 (Phase 3에서 구체화)
 - 다음 Step에 영향: 없음
