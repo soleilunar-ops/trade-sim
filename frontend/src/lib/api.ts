@@ -76,6 +76,20 @@ class ApiClient {
   async getProfileProgress(profileId: string) {
     return this.request<any>(`/api/profile/${profileId}/progress`);
   }
+
+  // Tasks
+  async getTaskDetail(taskId: string) {
+    return this.request<any>(`/api/tasks/${taskId}`);
+  }
+
+  // Scenarios
+  async getScenarios(taskId: string, tier?: string, careerLevel?: string) {
+    const params = new URLSearchParams();
+    if (tier) params.set('tier', tier);
+    if (careerLevel) params.set('career_level', careerLevel);
+    const qs = params.toString();
+    return this.request<any[]>(`/api/scenarios/${taskId}${qs ? `?${qs}` : ''}`);
+  }
 }
 
 export const api = new ApiClient();
