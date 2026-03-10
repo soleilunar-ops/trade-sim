@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 2 진행 중
-**마지막 완료 Step**: Phase 2 - Step 2.17: TradeDataManager + 세션 API
-**다음 진행할 Step**: Phase 2 - Step 2.18
+**마지막 완료 Step**: Phase 2 - Step 2.18: ComparePanel 컴포넌트
+**다음 진행할 Step**: Phase 2 - Step 2.19
 **마지막 업데이트**: 2026-03-10
 
 ---
@@ -67,7 +67,8 @@
 - [x] Step 2.15: POST /submit API (채점 파이프라인 통합 + 결과 저장)
 - [x] Step 2.16: GuideEngine (레벨 조회/조절) + guide API + submit 연동
 - [x] Step 2.17: TradeDataManager + 세션 API (자동저장/복원/trade_data) + submit 연동
-- [ ] Step 2.18 ~ 2.23: 나머지 패널 (Phase 2c)
+- [x] Step 2.18: ComparePanel (좌우 문서 대조 + 오류 마킹 + 가이드 힌트)
+- [ ] Step 2.19 ~ 2.23: 나머지 패널 (Phase 2c)
 - [ ] Step 2.24 ~ 2.28: AI + 외부API + Validator + 메인페이지 (Phase 2d)
 
 ### Phase 3: 수출 체인2+3 ⬜
@@ -113,6 +114,7 @@
 | 20 | Step 2.15: POST /submit API (채점 파이프라인 통합 + 결과 저장) | 2 |
 | 21 | Step 2.16: GuideEngine + guide API + submit 연동 | 2 |
 | 22 | Step 2.17: TradeDataManager + 세션 API + submit 연동 | 2 |
+| 23 | Step 2.18: ComparePanel (좌우 대조 + 오류 마킹) | 2 |
 
 ---
 
@@ -223,6 +225,12 @@
 
 ### Step 2.17: TradeDataManager + 세션 API (2026-03-10)
 - 생성/수정한 파일: backend/app/services/trade_data_manager.py (신규), backend/app/routers/sessions.py (신규), backend/app/main.py (라우터 등록), backend/app/routers/submit.py (TradeDataManager.update_trade_data 연동)
-- 검증 결과: 통과 — E2E 10개 항목 전체 통과 (세션생성, 조회(trade_data 13키), 자동저장, 복원, Optimistic locking 409, 세션업데이트, default-data, submit→trade_data[ci] 연동, 체인모드 조건분기)
+- 검증 결과: 통과 — 8개 항목 전체 통과 (0.기존코드상충없음+신규2파일+URL충돌없음+TODO전체교체, 1.import+main등록, 2.6메서드존재+static+async, 3.엔드포인트6개(POST+GET+PUT+draft PUT/GET+default-data), 4.TradeSession13컬럼정합, 5.trade_data_schema.json존재(version+top_level_keys+rules), 6.submit.py연동(import+update_trade_data호출+trade_data TODO 0건), 7.submit.py TODO전체정리완료). E2E: 세션생성→trade_data 13키, 자동저장+복원, Optimistic locking 409, submit→trade_data[ci] 연동 확인
 - 특이사항: (1) trade_data_schema.json에서 top_level_keys 13개를 모듈 로딩 시 캐싱 (_INITIAL_TRADE_DATA). (2) _TASK_KEY_MAP으로 task_id→trade_data 최상위 키 매핑 (CI_001→"ci" 등). (3) Optimistic locking: client_updated_at vs server draft_updated_at 비교 (409 conflict). (4) submit.py에서 session_id 존재 시에만 trade_data 업데이트 (체인 모드 조건). (5) get_default_data는 ScenarioEngine.generate_default_data 위임 (Phase 3에서 구체화)
+- 다음 Step에 영향: 없음
+
+### Step 2.18: ComparePanel (2026-03-10)
+- 생성/수정한 파일: frontend/src/components/panels/ComparePanel.tsx (신규 239줄), frontend/src/components/layout/PanelRegistry.tsx (Placeholder→실제 import 교체)
+- 검증 결과: 통과 — 7개 항목 전체 통과 (1.PanelRegistry Placeholder제거+dynamic import+구현완료섹션배치, 2.tsc타입체크+next build성공, 3.좌우대조레이아웃+클릭토글(미확인→정상→오류→미확인)+사유입력+진행률표시, 4.formStore에 marked_errors/unmarked_fields 저장(setFormData), 5.guideStore.guideLevels→effectiveLevel≤2+guideEnabled시 힌트배너표시/Level3숨김, 6.모바일grid-cols-1 md:grid-cols-2 상하스택, 7.기존패널(FormPanel/DocViewerPanel/GuidePanel)미수정)
+- 특이사항: guideStore에 단일 currentLevel 없으므로 guideLevels의 min값을 effectiveLevel로 산출. formStore.setFieldValue 대신 setFormData({...formData, marked_errors, unmarked_fields})로 기존 인터페이스 활용
 - 다음 Step에 영향: 없음
