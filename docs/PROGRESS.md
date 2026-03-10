@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 2 진행 중
-**마지막 완료 Step**: Phase 2 - Step 2.2: 태스크/체인 조회 API
-**다음 진행할 Step**: Phase 2 - Step 2.3
+**마지막 완료 Step**: Phase 2 - Step 2.3: 시나리오 조회 API
+**다음 진행할 Step**: Phase 2 - Step 2.4
 **마지막 업데이트**: 2026-03-10
 
 ---
@@ -51,7 +51,8 @@
 ### Phase 2: 핵심 엔진 🔧
 - [x] Step 2.1: Pydantic 스키마 21개 (task/scenario/session/submit/chain) — ScenarioPublic 보안 검증 완료
 - [x] Step 2.2: 태스크/체인 조회 API (tasks 5개 + chains 4개 엔드포인트)
-- [ ] Step 2.3 ~ 2.9: 최소 작동 패널 + 레이아웃 (Phase 2a)
+- [x] Step 2.3: 시나리오 조회 API (4개 엔드포인트, ScenarioPublic 보안 검증 완료)
+- [ ] Step 2.4 ~ 2.9: 최소 작동 패널 + 레이아웃 (Phase 2a)
 - [ ] Step 2.10 ~ 2.17: 채점 + 시나리오 + 세션 (Phase 2b)
 - [ ] Step 2.18 ~ 2.23: 나머지 패널 (Phase 2c)
 - [ ] Step 2.24 ~ 2.28: AI + 외부API + Validator + 메인페이지 (Phase 2d)
@@ -83,6 +84,8 @@
 | 4 | Phase 1: 기반 시스템 완성 - DB 19테이블, JWT인증, 프로필CRUD, 시딩44태스크, 프론트기초 | 1 |
 | 5 | fix: align all models with SYSTEM_ARCHITECTURE original SQL design | 1 |
 | 6 | Phase 2: Pydantic 스키마 21개 생성 (ScenarioPublic 보안 분리) | 2 |
+| 7 | Step 2.2: 태스크/체인 조회 API — 9개 엔드포인트 | 2 |
+| 8 | Step 2.3: 시나리오 조회 API — 4개 엔드포인트 (ScenarioPublic 보안) | 2 |
 
 ---
 
@@ -105,4 +108,10 @@
 - 생성/수정한 파일: backend/app/routers/tasks.py (신규), backend/app/routers/chains.py (신규), backend/app/main.py (라우터 등록 추가)
 - 검증 결과: 통과 — 9개 엔드포인트 전체 정상 응답 (tasks 44개, chains 14개, chain_tasks 6개, sub_tasks 20개 확인), 404 처리 정상
 - 특이사항: 원안 대비 3건 보정 — (1) get_task_detail을 eager loading 방식으로 변경 (TaskDetailResponse 구조 일치), (2) get_chain_tasks에서 task_name 제거 (ChainTaskResponse에 없는 필드), (3) get_sub_tasks/get_chain_data_flows에 response_model 추가
+- 다음 Step에 영향: 없음
+
+### Step 2.3: 시나리오 조회 API (2026-03-10)
+- 생성/수정한 파일: backend/app/routers/scenarios.py (신규), backend/app/main.py (라우터 등록 추가)
+- 검증 결과: 통과 — 4개 엔드포인트 정상 응답, 404 처리 정상, 보안 검증 통과 (ScenarioPublic만 사용, answer_keys 미노출)
+- 특이사항: 원안 대비 1건 보정 — /detail/{id} 라우트를 /{task_id}보다 먼저 정의하여 경로 충돌 방지 (FastAPI path parameter 우선순위 이슈)
 - 다음 Step에 영향: 없음
