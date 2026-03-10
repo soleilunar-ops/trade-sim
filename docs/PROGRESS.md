@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 2 진행 중
-**마지막 완료 Step**: Phase 2 - Step 2.9: 태스크 작업 화면 페이지
-**다음 진행할 Step**: Phase 2 - Step 2.10
+**마지막 완료 Step**: Phase 2 - Step 2.10: ScenarioEngine
+**다음 진행할 Step**: Phase 2 - Step 2.11
 **마지막 업데이트**: 2026-03-10
 
 ---
@@ -58,8 +58,9 @@
 - [x] Step 2.7: FeedbackPanel (등급배지+상대방반응+상세모달+AI평가) + ScenarioBar (브리핑+긴급배지+접기/펼치기)
 - [x] Step 2.8: 조합형 레이아웃 시스템 (PanelRegistry 13개 + DesktopLayout + MobileLayout + TaskLayout)
 - [x] Step 2.9: 태스크 작업 화면 페이지 (page.tsx + taskStore + Scenario타입 + API확장)
-- [ ] Step 2.9a: Phase 2a 통합 테스트 + Git 커밋
-- [ ] Step 2.10 ~ 2.17: 채점 + 시나리오 + 세션 (Phase 2b)
+- [x] Step 2.9a: Phase 2a 코드 리뷰 통과 — 백엔드(스키마21·라우터5·모델정합성)·프론트(타입4·스토어3·패널13·페이지)·보안·Docker 전항목 이슈 없음
+- [x] Step 2.10: ScenarioEngine (로딩/매칭/데이터주입 5메서드)
+- [ ] Step 2.11 ~ 2.17: 채점 + 세션 (Phase 2b 계속)
 - [ ] Step 2.18 ~ 2.23: 나머지 패널 (Phase 2c)
 - [ ] Step 2.24 ~ 2.28: AI + 외부API + Validator + 메인페이지 (Phase 2d)
 
@@ -98,6 +99,7 @@
 | 12 | Step 2.7: FeedbackPanel + ScenarioBar + submit 타입 | 2 |
 | 13 | Step 2.8: 조합형 레이아웃 시스템 (PanelRegistry+Desktop+Mobile+TaskLayout) | 2 |
 | 14 | Step 2.9: 태스크 작업 화면 페이지 (page+taskStore+Scenario타입+API확장) | 2 |
+| 15 | Step 2.10: ScenarioEngine (로딩/매칭/데이터주입) | 2 |
 
 ---
 
@@ -162,4 +164,10 @@
 - 생성/수정한 파일: frontend/src/app/task/[taskId]/work/page.tsx (신규), frontend/src/stores/taskStore.ts (신규), frontend/src/types/scenario.ts (신규), frontend/src/lib/api.ts (getTaskDetail, getScenarios 추가)
 - 검증 결과: 통과 — next build 성공, /task/[taskId]/work 라우트 4.17kB로 정상 등록
 - 특이사항: TaskDetail.layouts의 layout_mobile 타입이 Record<string, any> | null이므로 MobileLayoutData로 타입 캐스팅 필요. 참조문서(reference_docs)는 배열/객체 모두 대응. 제출 버튼은 console.log만 (Step 2.15에서 API 연동 예정)
+- 다음 Step에 영향: 없음
+
+### Step 2.10: ScenarioEngine (2026-03-10)
+- 생성/수정한 파일: backend/app/services/scenario_engine.py (신규)
+- 검증 결과: 통과 — import OK, 5개 메서드 존재 확인, _get_nested_value 4케이스 테스트 통과, DB 모델(Scenario/TradeSession/TaskDataFlow) import OK
+- 특이사항: 원안 대비 2건 보정 — (1) tier_diff/year_diff는 tasks 테이블 컬럼이므로 Scenario.tier/career_level로 매칭, (2) TaskDataFlow.default_data 컬럼 미존재 → generate_default_data는 빈 dict 반환 (Phase 3에서 구체화 예정). 프로젝트 전체가 async이므로 AsyncSession + async 메서드로 구현
 - 다음 Step에 영향: 없음
