@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from uuid import UUID
@@ -16,6 +16,7 @@ from app.services.evaluation_engine import EvaluationEngine
 from app.services.feedback_generator import FeedbackGenerator
 from app.services.guide_engine import GuideEngine
 from app.services.trade_data_manager import TradeDataManager
+from app.services.ai_evaluator import AIEvaluator
 from app.schemas.submit import SubmitRequest
 
 router = APIRouter(prefix="/api/submit", tags=["submit"])
@@ -38,6 +39,7 @@ def _strip_expected(rule_result: dict) -> dict:
 async def submit_task(
     task_id: str,
     req: SubmitRequest,
+    background_tasks: BackgroundTasks,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -94,6 +96,10 @@ async def submit_task(
     # 6. task_results 저장 (expected 제거)
     score_rule_clean = _strip_expected(rule_result)
 
+    # AI 평가 대상 판정
+    use_ai = await AIEvaluator.should_evaluate(task_id, current_user.id)
+    initial_ai_status = "pending" if use_ai else "skipped"
+
     task_result = TaskResult(
         user_id=current_user.id,
         profile_id=profile.id,
@@ -106,7 +112,7 @@ async def submit_task(
         score_auto=auto_result,
         score_rule=score_rule_clean,
         score_ai=None,
-        ai_status="skipped",
+        ai_status=initial_ai_status,
         feedback_shown=feedback_result["feedback"],
         time_spent_sec=req.time_spent_sec,
         attempt_number=attempt_number,
@@ -157,7 +163,11 @@ async def submit_task(
     await db.commit()
     await db.refresh(task_result)
 
-    # 8. 응답 — answer_keys, expected 절대 미포함
+    # 8. AI 평가 백그라운드 시작
+    if use_ai:
+        background_tasks.add_task(AIEvaluator.run_evaluation, task_result.id)
+
+    # 9. 응답 — answer_keys, expected 절대 미포함
     return {
         "result_id": str(task_result.id),
         "grade": grade_result["grade"],
@@ -165,7 +175,7 @@ async def submit_task(
         "feedback": feedback_result["feedback"],
         "error_summary": feedback_result["error_summary"],
         "needs_revision": feedback_result["needs_revision"],
-        "ai_status": "skipped",
+        "ai_status": initial_ai_status,
         "score_summary": grade_result["summary"],
     }
 
