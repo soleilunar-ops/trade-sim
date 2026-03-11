@@ -82,6 +82,25 @@ class ApiClient {
     return this.request<any>(`/api/tasks/${taskId}`);
   }
 
+  // Tasks
+  async getTasks(filters?: { chain?: string; part?: string; is_advanced?: boolean }) {
+    const params = new URLSearchParams();
+    if (filters?.chain) params.set('chain', filters.chain);
+    if (filters?.part) params.set('part', filters.part);
+    if (filters?.is_advanced !== undefined) params.set('is_advanced', String(filters.is_advanced));
+    const qs = params.toString();
+    return this.request<any[]>(`/api/tasks/${qs ? `?${qs}` : ''}`);
+  }
+
+  // Chains
+  async getChains() {
+    return this.request<any[]>('/api/chains/');
+  }
+
+  async getChainTasks(chainId: string) {
+    return this.request<any[]>(`/api/chains/${chainId}/tasks`);
+  }
+
   // Scenarios
   async getScenarios(taskId: string, tier?: string, careerLevel?: string) {
     const params = new URLSearchParams();
@@ -89,6 +108,11 @@ class ApiClient {
     if (careerLevel) params.set('career_level', careerLevel);
     const qs = params.toString();
     return this.request<any[]>(`/api/scenarios/${taskId}${qs ? `?${qs}` : ''}`);
+  }
+
+  // Submit
+  async getTaskResult(resultId: string) {
+    return this.request<any>(`/api/submit/${resultId}/ai-status`);
   }
 }
 

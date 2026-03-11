@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 2 진행 중
-**마지막 완료 Step**: Phase 2 - Step 2.26: Scenario Validator
-**다음 진행할 Step**: Phase 2 - Step 2.27 (메인 페이지)
+**마지막 완료 Step**: Phase 2 - Step 2.27: 메인 페이지
+**다음 진행할 Step**: Phase 2 - Step 2.28 (통합 테스트)
 **마지막 업데이트**: 2026-03-11
 
 ---
@@ -76,7 +76,7 @@
 - [x] Step 2.24: AIEvaluator (BackgroundTasks + 재시도3회 + 일3회 제한)
 - [x] Step 2.25: CacheManager + 외부 API (환율/HS코드/FTA PSR 캐싱)
 - [x] Step 2.26: Scenario Validator 스크립트 (6항목 검증)
-- [ ] Step 2.27: 메인 페이지 (dashboard/flow/part/result)
+- [x] Step 2.27: 메인 페이지 (dashboard/flow/part/result)
 - [ ] Step 2.28: Phase 2 통합 테스트 + Git 커밋
 
 ### Phase 3: 수출 체인2+3 ⬜
@@ -131,6 +131,7 @@
 | 29 | Step 2.24: AIEvaluator (BackgroundTasks + 재시도 + 일 제한) | 2 |
 | 30 | Step 2.25: CacheManager + 외부 API (환율/HS코드/FTA PSR) | 2 |
 | 31 | Step 2.26: Scenario Validator (6항목 검증 스크립트) | 2 |
+| 32 | Step 2.27: 메인 페이지 (dashboard/flow/part/result) | 2 |
 
 ---
 
@@ -297,4 +298,8 @@
 - 생성/수정한 파일: backend/scripts/validate_scenario.py (신규 210줄)
 - 검증 결과: 통과 — import 정상
 - 특이사항: ScenarioValidator 클래스 (errors/warnings 분리). 6항목 검증: (1)answer_keys↔task_fields, (2)feedbacks 구조(normal/minor_error/major_error), (3)events 분기 트리(next_event→실존 확인), (4)reference_docs 문서 타입(14종 VALID_DOC_TYPES), (5)같은 task_id 시나리오 간 task_specific_data 키 일관성, (6)금지 용어(학습/실습/훈련). CLI: python -m scripts.validate_scenario [scenario_id]. validate_all()+validate_single() 2모드 지원
-- 다음 Step에 영향: 없음
+
+### Step 2.27: 메인 페이지 (2026-03-11)
+- 생성/수정한 파일: frontend/src/app/dashboard/page.tsx (개선), frontend/src/app/flow/export/page.tsx (신규), frontend/src/app/flow/import/page.tsx (신규), frontend/src/app/part/[partId]/page.tsx (신규), frontend/src/app/task/[taskId]/result/page.tsx (신규), frontend/src/lib/api.ts (getTasks, getChains, getChainTasks, getTaskResult 추가)
+- 검증 결과: 통과 — next build 성공 (9라우트 전체 등록)
+- 특이사항: dashboard 개선 (프로필+진행률+등급분포+최근현황+수출/수입 네비). flow/export·import는 체인 탭→태스크 목록. part/[partId]는 파트별 필터. result는 등급카드+채점요약+피드백+AI폴링(3→5→10초). sessionStorage로 제출결과 전달
