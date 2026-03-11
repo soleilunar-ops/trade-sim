@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 4 진행 중
-**마지막 완료 Step**: Step 4.3: T12 PI 작성 + 가격 네고 (PI_001)
-**다음 진행할 Step**: Step 4.4: T13 수출계약 검토
+**마지막 완료 Step**: Step 4.11: T20 관세환급 (DRAWBACK_001)
+**다음 진행할 Step**: Step 4.12: T21 무역 영문이메일
 **마지막 업데이트**: 2026-03-11
 
 ---
@@ -100,14 +100,14 @@
 - [x] Step 4.1: T10 해외시장조사
 - [x] Step 4.2: T11 바이어 선별+팔로업
 - [x] Step 4.3: T12 PI 작성 + 가격 네고
-- [ ] Step 4.4: T13 수출계약 검토
-- [ ] Step 4.5: T14 오더관리
-- [ ] Step 4.6: T15 PSR 판정
-- [ ] Step 4.7: T16 원산지확인서 수집
-- [ ] Step 4.8: T17 C/O 발급
-- [ ] Step 4.9: T18 서류세트 구성
-- [ ] Step 4.10: T19 대금수령/은행네고
-- [ ] Step 4.11: T20 관세환급
+- [x] Step 4.4: T13 수출계약 검토
+- [x] Step 4.5: T14 오더관리
+- [x] Step 4.6: T15 PSR 판정
+- [x] Step 4.7: T16 원산지확인서 수집
+- [x] Step 4.8: T17 C/O 발급
+- [x] Step 4.9: T18 서류세트 구성
+- [x] Step 4.10: T19 대금수령/은행네고
+- [x] Step 4.11: T20 관세환급
 - [ ] Step 4.12: T21 무역 영문이메일 (20상황)
 - [ ] Step 4.13~4.16: 체인 통합 테스트
 
@@ -166,6 +166,8 @@
 | 41 | Step 4.1: T10 해외시장조사 — 3시나리오, 30가이드, MARKET_DATA 템플릿 | 4 |
 | 42 | Step 4.2: T11 바이어 선별+팔로업 — 2시나리오, 24가이드, 2매핑, 명함 5장 | 4 |
 | 43 | Step 4.3: T12 PI 작성+네고 — 9시나리오, 42가이드, ChatPanel 네고 트리 | 4 |
+| 44 | Step 4.4~4.5: T13 수출계약+T14 오더관리 — 15시나리오, 75가이드, 8매핑 | 4 |
+| 45 | Step 4.6~4.11: T15~T20 일괄 — 39시나리오, 186가이드, PSR/OC/CO/DOC_SET/PAYMENT/DRAWBACK | 4 |
 
 ---
 
@@ -521,3 +523,38 @@
   6. EmailEditorPanel + DocViewerPanel(명함) 레이아웃
   7. BUSINESS_CARD doc_type을 validator VALID_DOC_TYPES에 추가
 - 다음 Step에 영향: BUYER_001 → PI_001 데이터 플로우 (context)
+
+### Step 4.3: T12 PI 작성 + 가격 네고 (2026-03-11)
+- 생성/수정한 파일: seed_pi_scenarios.py, validate_scenario.py
+- 검증 결과: 통과 — 54/54 시나리오, E2E A/100 D/0
+- 특이사항:
+  1. ChatPanel events 구조: Record<string, ChatEvent>, options에 id/text/next_event 필수
+  2. 9시나리오(3 Tier × 3 Career), 42가이드(14필드 × 3레벨)
+  3. 연차별 네고 트리: 사원 3노드, 대리 4노드, 과장 4노드
+  4. BUYER_INQUIRY doc_type 추가
+- 다음 Step에 영향: PI_001 → CONTRACT_001 데이터 플로우 (reference)
+
+### Step 4.4~4.5: T13 수출계약 검토 + T14 오더관리 (2026-03-11)
+- 생성/수정한 파일: seed_contract_scenarios.py, seed_order_scenarios.py, validate_scenario.py
+- 검증 결과: 통과 — 69/69 시나리오, E2E CONTRACT A/100 D/0, ORDER A/100 D/0
+- 특이사항:
+  1. CONTRACT_001: 6시나리오, 45가이드, ComparePanel 불리 조항 비교
+  2. ORDER_001: 9시나리오, 30가이드, 과장급 delay 이벤트
+  3. CONTRACT_DRAFT, CONTRACT, PSR_TABLE, OC_LETTER, LC_EXCERPT, DRAWBACK_TABLE doc_type 추가
+- 다음 Step에 영향: CONTRACT → ORDER → PSR 체인 연결
+
+### Step 4.6~4.11: T15~T20 일괄 (2026-03-11)
+- 생성/수정한 파일: seed_psr_scenarios.py, seed_oc_scenarios.py, seed_co_scenarios.py, seed_docset_scenarios.py, seed_payment_scenarios.py, seed_drawback_scenarios.py, validate_scenario.py
+- 검증 결과: 통과 — 94/94 시나리오 0오류 2경고, E2E 6태스크 모두 A/100
+- 특이사항:
+  1. 병렬 에이전트로 6개 시드 스크립트 동시 생성
+  2. 초기 40 오류: OC(remarks→bom_summary), DOC_SET(*_status→*_attached), PAYMENT(document_submission_date→discrepancy_status, exchange_rate→acceptance_date, krw_amount→remittance_no) 필드명 불일치 — DB task_fields 기준으로 수정 완료
+  3. BOM, CO_FORM, DRAWBACK_RATE_TABLE, ORIGIN_CONFIRMATION_TEMPLATE, SUPPLIER_LETTER, INSPECTION doc_type 추가
+  4. PSR_001: 4시나리오, CalcPanel RVC/CTH 계산
+  5. OC_001: 3시나리오, EmailEditor+ComparePanel
+  6. CO_001: 2시나리오, FormPanel C/O 발급
+  7. DOC_SET_001: 2시나리오, ComparePanel L/C 서류 대조
+  8. PAYMENT_001: 9시나리오, FormPanel 대금수령
+  9. DRAWBACK_001: 3시나리오, CalcPanel 환급액 계산
+  10. 경고 2건: DOC_SET/PAYMENT 시나리오 간 task_specific_data 키 차이 (대기업에만 advising_bank/lc_no 존재) — 정상 차이
+- 다음 Step에 영향: Step 4.12 EMAIL_001만 남음
