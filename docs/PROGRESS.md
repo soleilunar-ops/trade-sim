@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 3 진행 중
-**마지막 완료 Step**: Phase 3 - Step 3.0: 데이터 수집 + 사전 준비
-**다음 진행할 Step**: Phase 3 - Step 3.1 (T01 CI 작성 완전체)
+**마지막 완료 Step**: Phase 3 - Step 3.1: T01 CI 작성 완전체
+**다음 진행할 Step**: Phase 3 - Step 3.2 (T02 PL 작성)
 **마지막 업데이트**: 2026-03-11
 
 ---
@@ -81,7 +81,7 @@
 
 ### Phase 3: 수출 체인2+3 🔧
 - [x] Step 3.0: 데이터 수집 + 사전 준비
-- [ ] Step 3.1: T01 CI 작성 (완전체)
+- [x] Step 3.1: T01 CI 작성 (완전체)
 - [ ] Step 3.2 ~ 3.10: T02~T09
 - [ ] Step 3.11 ~ 3.13: 체인 통합 테스트
 
@@ -134,6 +134,7 @@
 | 32 | Step 2.27: 메인 페이지 (dashboard/flow/part/result) | 2 |
 | 33 | Step 2.28: Phase 2 통합 테스트 (Phase 2 완료) | 2 |
 | 34 | Step 3.0: 데이터 수집 + 사전 준비 (CI 15필드, 108필드, 11플로우, BL오류설계) | 3 |
+| 35 | Step 3.1: T01 CI 작성 완전체 (9시나리오, 45가이드, 11매핑) | 3 |
 
 ---
 
@@ -329,3 +330,24 @@
   5. CI_001 시나리오 answer_keys를 새 15개 필드에 맞춰 업데이트
   6. _TASK_KEY_MAP에 수출 체인2+3+1+4+5 전체 task_id 매핑 추가
 - 다음 Step에 영향: 없음. Phase 3 이후 Step에서 이 데이터를 기반으로 시나리오 생성
+
+### Step 3.1: T01 CI 작성 완전체 (2026-03-11)
+- 생성/수정한 파일: backend/scripts/seed_ci_scenarios.py (신규 ~600줄)
+- 검증 결과: 통과 — 9개 항목 전체 통과
+  1. 정답 제출(NCS/사원): A등급 100점 + 피드백 정상
+  2. 오류 제출(대기업/대리): B등급 88.5점 (consignee 오타, HS코드 4자리, 수량 0.5%)
+  3. 필수누락(중소/과장): D등급 강제 (consignee_name 누락)
+  4. 가이드 텍스트: 45개 (15필드 × 3레벨)
+  5. 필드 매핑: 11개 (PI→CI 10, CONTRACT→CI 1)
+  6. ScenarioEngine.load_by_id 정상
+  7. 9개 Tier×Career 조합 전체 존재 확인
+  8. 보안: ScenarioPublic에 answer_keys 미포함
+  9. 3 Tier별 서로 다른 회사/제품/국가 확인
+- 특이사항:
+  1. 9개 시나리오: NCS(스테인리스팬/베트남FOB), 대기업(반도체DRAM/중국CIF), 중소(화장품시트마스크/일본FOB)
+  2. 과장급 3개 시나리오에 time_pressure 이벤트 추가 (바이어 긴급 CI 요청)
+  3. 피드백: NCS=김과장, 대기업=이차장, 중소=박대표 — 현실적 직장 대화체
+  4. 가이드 Lv3(상세)은 PI/계약서 참조법+L/C 유의사항까지 안내, Lv1(최소)은 키워드만
+  5. 필드매핑: exporter→yellow, consignee→blue, terms→green, goods→orange 색상 구분
+  6. 기존 CI_001 테스트 시나리오의 task_results FK 충돌 해결 (task_results 먼저 삭제)
+- 다음 Step에 영향: 없음. CI_001이 Phase 2 엔진의 첫 완전한 실적용 사례
