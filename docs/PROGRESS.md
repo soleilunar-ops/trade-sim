@@ -8,9 +8,9 @@
 
 ## 현재 상태
 
-**현재 Phase**: Phase 4 진행 중
-**마지막 완료 Step**: Step 4.12: T21 무역 영문이메일 (EMAIL_001)
-**다음 진행할 Step**: Step 4.13~4.16: 체인 통합 테스트
+**현재 Phase**: Phase 4 완료
+**마지막 완료 Step**: Step 4.13~4.16: 체인 통합 테스트 + Phase 4 완료
+**다음 진행할 Step**: Step 5.0: Phase 5 데이터 수집
 **마지막 업데이트**: 2026-03-11
 
 ---
@@ -95,7 +95,7 @@
 - [x] Step 3.12: 체인3 플로우 테스트 (3태스크 A/100)
 - [x] Step 3.13: 크로스체인 + Phase 3 통합 (9태스크 전체 통과, validator 40/40)
 
-### Phase 4: 수출 체인1+4+5 + 이메일 🔧
+### Phase 4: 수출 체인1+4+5 + 이메일 ✅
 - [x] Step 4.0: 데이터 수집 (스키마+필드+레이아웃+플로우+AI루브릭)
 - [x] Step 4.1: T10 해외시장조사
 - [x] Step 4.2: T11 바이어 선별+팔로업
@@ -109,7 +109,7 @@
 - [x] Step 4.10: T19 대금수령/은행네고
 - [x] Step 4.11: T20 관세환급
 - [x] Step 4.12: T21 무역 영문이메일 (20상황)
-- [ ] Step 4.13~4.16: 체인 통합 테스트
+- [x] Step 4.13~4.16: 체인 통합 테스트 + Phase 4 완료
 
 ### Phase 5: 수입 + 공통 ⬜
 - [ ] Step 5.0 ~ 5.26: T22~T44 + 통합 테스트
@@ -169,6 +169,7 @@
 | 44 | Step 4.4~4.5: T13 수출계약+T14 오더관리 — 15시나리오, 75가이드, 8매핑 | 4 |
 | 45 | Step 4.6~4.11: T15~T20 일괄 — 39시나리오, 186가이드, PSR/OC/CO/DOC_SET/PAYMENT/DRAWBACK | 4 |
 | 46 | Step 4.12: T21 무역 영문이메일 — 20시나리오(sub_task), 15가이드, AI 루브릭 연동 | 4 |
+| 47 | Step 4.13~4.16: Phase 4 체인 통합 테스트 — 21태스크 ALL PASS, 114시나리오, 24플로우 | 4 |
 
 ---
 
@@ -571,3 +572,27 @@
   5. sub_task_id FK 제약: 커스텀 ID 불가, 기존 EMAIL_SUB_01~20 사용
   6. 경고 2건: DOC_SET/PAYMENT task_specific_data 키 차이 (이전과 동일)
 - 다음 Step에 영향: 없음. Phase 4 시나리오 전체 완료
+
+### Step 4.13~4.16: 체인 통합 테스트 + Phase 4 완료 (2026-03-11)
+- 생성/수정한 파일: backend/scripts/test_phase4_integration.py (신규)
+- 검증 결과: 통과 — 8개 항목 전체 통과
+  1. Chain1 (MARKET→BUYER→PI→CONTRACT→ORDER): 5태스크 ALL A/100
+  2. Chain4 (HS→PSR→OC→CO): 4태스크 ALL A/100
+  3. Chain5 (DOC_SET→PAYMENT→DRAWBACK): 6태스크 ALL A/100 (CI/PL/BL 피드 포함)
+  4. EMAIL_001: A/100, 20 scenarios, 20 sub_tasks
+  5. 수출 전체 (Chain1→2→3→4→5 관통): 21태스크 ALL A/100
+  6. Data flows: 24개 전체 DB 존재, _TASK_KEY_MAP 20/20 OK (EMAIL 제외)
+  7. Validator: 114시나리오, 0 오류, 2 경고
+  8. next build: 10라우트 성공
+- 특이사항:
+  1. EMAIL_001은 trade_data 불필요 (_TASK_KEY_MAP 미등록 정상)
+  2. 경고 2건: DOC_SET/PAYMENT tier 간 task_specific_data 키 차이 (정상)
+  3. 총계: 114시나리오, 228필드, 21레이아웃, 228가이드, 24플로우
+- Phase 4 완료 기준 충족:
+  - ✅ T10~T21 (12개) 모두 구현
+  - ✅ 체인1, 4, 5 각각 플로우 정상
+  - ✅ 수출 전체 (체인1→2→3→4→5) 관통 테스트 통과
+  - ✅ 이메일 20상황 전체 동작
+  - ✅ Phase 4 모든 시나리오 validator 통과
+  - ✅ trade_data_schema 기준 데이터 흐름 정상
+- 다음 Step에 영향: Phase 5 수입+공통 시작
