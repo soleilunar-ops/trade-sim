@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 4 진행 중
-**마지막 완료 Step**: Step 4.1: T10 해외시장조사 (MARKET_001)
-**다음 진행할 Step**: Step 4.2: T11 바이어 선별+팔로업
+**마지막 완료 Step**: Step 4.2: T11 바이어 선별+팔로업 (BUYER_001)
+**다음 진행할 Step**: Step 4.3: T12 PI 작성 + 가격 네고
 **마지막 업데이트**: 2026-03-11
 
 ---
@@ -98,7 +98,7 @@
 ### Phase 4: 수출 체인1+4+5 + 이메일 🔧
 - [x] Step 4.0: 데이터 수집 (스키마+필드+레이아웃+플로우+AI루브릭)
 - [x] Step 4.1: T10 해외시장조사
-- [ ] Step 4.2: T11 바이어 선별+팔로업
+- [x] Step 4.2: T11 바이어 선별+팔로업
 - [ ] Step 4.3: T12 PI 작성 + 가격 네고
 - [ ] Step 4.4: T13 수출계약 검토
 - [ ] Step 4.5: T14 오더관리
@@ -164,6 +164,7 @@
 | 39 | Pre-Phase 4: DocViewerPanel 서류 템플릿 + 2-col 레이아웃 + 인라인 가이드 | 3→4 |
 | 40 | Step 4.0: Phase 4 데이터 수집 — 스키마 24키, 필드 120, 플로우 13, 레이아웃 12, AI 루브릭 | 4 |
 | 41 | Step 4.1: T10 해외시장조사 — 3시나리오, 30가이드, MARKET_DATA 템플릿 | 4 |
+| 42 | Step 4.2: T11 바이어 선별+팔로업 — 2시나리오, 24가이드, 2매핑, 명함 5장 | 4 |
 
 ---
 
@@ -500,3 +501,22 @@
   5. reference_docs: doc_type="MARKET_DATA" (validator에 추가)
   6. ReportPanel 레이아웃 (Report50/Form50)
 - 다음 Step에 영향: MARKET_001 → BUYER_001 데이터 플로우 (context)
+
+### Step 4.2: T11 바이어 선별+팔로업 (2026-03-11)
+- 생성/수정한 파일:
+  - backend/scripts/seed_buyer_scenarios.py (신규 ~250줄)
+  - backend/scripts/validate_scenario.py (BUSINESS_CARD 문서 타입 추가)
+- 검증 결과: 통과 — 4개 항목 전체 통과
+  1. seed 실행: 24 가이드텍스트 + 2 필드매핑 + 2 시나리오 삽입
+  2. validator: 45개 시나리오 전체 통과 (오류 0, 경고 0)
+  3. E2E: 정답=A/100.0, 오답=D/0.0
+  4. PROGRESS.md 업데이트
+- 특이사항:
+  1. 2개 시나리오: NCS(베트남 주방용품/전시회 명함 5장), 대기업(중국 반도체/심천 전자전 명함 5장)
+  2. 명함 5장 중 적합 바이어 선별 — 국가/품목/거래규모/직책 등 종합 판단
+  3. NCS 정답: Saigon Cookware Trading (한국 브랜드 선호, 프리미엄 주방용품 전문)
+  4. 대기업 정답: Beijing CloudServer Tech (DDR5 수요 급증, 미국산 대체 물색, 연간 2천만 달러)
+  5. 필드 매핑 2개: MARKET_DATA → country(blue), target_product → product_interest(green)
+  6. EmailEditorPanel + DocViewerPanel(명함) 레이아웃
+  7. BUSINESS_CARD doc_type을 validator VALID_DOC_TYPES에 추가
+- 다음 Step에 영향: BUYER_001 → PI_001 데이터 플로우 (context)
