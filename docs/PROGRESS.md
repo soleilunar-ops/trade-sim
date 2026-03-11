@@ -8,9 +8,9 @@
 
 ## 현재 상태
 
-**현재 Phase**: Phase 3 진행 중
-**마지막 완료 Step**: Phase 3 - Step 3.10: T09 수출신고서 작성
-**다음 진행할 Step**: Phase 3 - Step 3.11 (체인 통합 테스트)
+**현재 Phase**: Phase 3 완료
+**마지막 완료 Step**: Phase 3 - Step 3.13: 체인 통합 테스트 + Phase 3 완료
+**다음 진행할 Step**: Phase 4 - Step 4.0 (수출 체인1+4+5)
 **마지막 업데이트**: 2026-03-11
 
 ---
@@ -79,7 +79,7 @@
 - [x] Step 2.27: 메인 페이지 (dashboard/flow/part/result)
 - [x] Step 2.28: Phase 2 통합 테스트 + Git 커밋
 
-### Phase 3: 수출 체인2+3 🔧
+### Phase 3: 수출 체인2+3 ✅
 - [x] Step 3.0: 데이터 수집 + 사전 준비
 - [x] Step 3.1: T01 CI 작성 (완전체)
 - [x] Step 3.2: 건너뜀 (Step 3.1에서 9종 전부 완료)
@@ -91,7 +91,9 @@
 - [x] Step 3.8: T07 HS코드 확인 (6시나리오, 21가이드, 0매핑)
 - [x] Step 3.9: T08 수출요건 확인 (2시나리오, 18가이드, 1매핑)
 - [x] Step 3.10: T09 수출신고서 작성 (9시나리오, 63가이드, 8매핑)
-- [ ] Step 3.11 ~ 3.13: 체인 통합 테스트
+- [x] Step 3.11: 체인2 플로우 테스트 (6태스크 A/100)
+- [x] Step 3.12: 체인3 플로우 테스트 (3태스크 A/100)
+- [x] Step 3.13: 크로스체인 + Phase 3 통합 (9태스크 전체 통과, validator 40/40)
 
 ### Phase 4: 수출 체인1+4+5 + 이메일 ⬜
 - [ ] Step 4.0 ~ 4.16: T10~T21 + 통합 테스트
@@ -144,6 +146,8 @@
 | 34 | Step 3.0: 데이터 수집 + 사전 준비 (CI 15필드, 108필드, 11플로우, BL오류설계) | 3 |
 | 35 | Step 3.1: T01 CI 작성 완전체 (9시나리오, 45가이드, 11매핑) | 3 |
 | 36 | Step 3.3~3.10: T02~T09 시나리오 전체 (31시나리오, 279가이드, 37매핑) | 3 |
+| 37 | Hotfix: ScenarioPublic JSONB 타입 + NEXT_PUBLIC_API_URL 포트 수정 | 3 |
+| 38 | Step 3.11~3.13: 체인 통합 테스트 + Phase 3 완료 | 3 |
 
 ---
 
@@ -386,4 +390,16 @@
   3. HS_001: TreePanel 기반, field_mapping 없음 (자체 조사)
   4. EX_DEC_001: 21필드 최다, 3Tier×3Career=9시나리오, CalcPanel(exchange) 연동
   5. BL_DRAFT/HS를 validate_scenario.py VALID_DOC_TYPES에 추가
-- 다음 Step에 영향: 없음. Step 3.11~3.13 체인 통합 테스트 진행 예정
+- 다음 Step에 영향: 없음
+
+### Step 3.11~3.13: 체인 통합 테스트 (2026-03-11)
+- 테스트 스크립트: backend/scripts/test_chain_integration.py
+- 검증 결과:
+  1. Chain2 (CI→PL→SI→CLP→BL→SHIP_NOTICE): 6태스크 전부 A/100 PASS
+  2. Chain3 (HS→EX_REQ→EX_DEC): 3태스크 전부 A/100 PASS
+  3. Cross-chain: CI→EX_DEC(auto_fill 8매핑), HS→EX_DEC(auto_fill 2매핑), PL→EX_DEC(reference)
+  4. 데이터 플로우: 11개 전체 DB 존재 확인, _TASK_KEY_MAP 9개 전체 OK
+  5. Validator: 40개 시나리오 전체 통과
+  6. next build: 10개 라우트 성공
+- Hotfix 포함: ScenarioPublic JSONB 타입(dict→Any), NEXT_PUBLIC_API_URL(8000→8001), 루트 redirect
+- Phase 3 완료 기준 전체 충족
