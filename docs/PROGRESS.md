@@ -9,9 +9,9 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 2 진행 중
-**마지막 완료 Step**: Phase 2 - Step 2.23: ChartPanel + ReportPanel + EventBar (Phase 2c 완료)
-**다음 진행할 Step**: Phase 2 - Step 2.24 (Phase 2d)
-**마지막 업데이트**: 2026-03-10
+**마지막 완료 Step**: Phase 2 - Step 2.26: Scenario Validator
+**다음 진행할 Step**: Phase 2 - Step 2.27 (메인 페이지)
+**마지막 업데이트**: 2026-03-11
 
 ---
 
@@ -73,7 +73,11 @@
 - [x] Step 2.21: EmailEditorPanel (To/Subject/Body + 무역 템플릿 + 가이드 연동)
 - [x] Step 2.22: ChatPanel (시나리오 선택지 네고 + events 트리 분기)
 - [x] Step 2.23: ChartPanel + ReportPanel + EventBar — Phase 2c 완료 (패널 13개 전체 구현)
-- [ ] Step 2.24 ~ 2.28: AI + 외부API + Validator + 메인페이지 (Phase 2d)
+- [x] Step 2.24: AIEvaluator (BackgroundTasks + 재시도3회 + 일3회 제한)
+- [x] Step 2.25: CacheManager + 외부 API (환율/HS코드/FTA PSR 캐싱)
+- [x] Step 2.26: Scenario Validator 스크립트 (6항목 검증)
+- [ ] Step 2.27: 메인 페이지 (dashboard/flow/part/result)
+- [ ] Step 2.28: Phase 2 통합 테스트 + Git 커밋
 
 ### Phase 3: 수출 체인2+3 ⬜
 - [ ] Step 3.0: 데이터 수집
@@ -124,6 +128,9 @@
 | 26 | Step 2.21: EmailEditorPanel (이메일 에디터 + 템플릿) | 2 |
 | 27 | Step 2.22: ChatPanel (선택지 네고) | 2 |
 | 28 | Step 2.23: ChartPanel + ReportPanel + EventBar (패널 13개 완료) | 2 |
+| 29 | Step 2.24: AIEvaluator (BackgroundTasks + 재시도 + 일 제한) | 2 |
+| 30 | Step 2.25: CacheManager + 외부 API (환율/HS코드/FTA PSR) | 2 |
+| 31 | Step 2.26: Scenario Validator (6항목 검증 스크립트) | 2 |
 
 ---
 
@@ -272,4 +279,22 @@
 - 생성/수정한 파일: frontend/src/components/panels/ChartPanel.tsx (신규), ReportPanel.tsx (신규), EventBar.tsx (신규), frontend/src/components/layout/PanelRegistry.tsx (Placeholder 전체 제거 → 13개 실제 import)
 - 검증 결과: 통과 — next build 성공(4.22kB), PanelRegistry 13개 dynamic import + 0개 Placeholder, 기존 패널 미수정
 - 특이사항: ChartPanel은 순수 SVG 기반 line/bar 차트 (Recharts 의존성 없음, 경량). ReportPanel은 수신/발신/제목/목적/내용/결론 6섹션 기본 템플릿. EventBar는 자동 토스트(5초)+모달+다시보기. Set spread 이슈(`[...Set]`)를 `Array.from()` 패턴으로 수정. Phase 2c 패널 전체 구현 완료
+- 다음 Step에 영향: 없음
+
+### Step 2.24: AIEvaluator (2026-03-10)
+- 생성/수정한 파일: backend/app/services/ai_evaluator.py (신규 130줄), backend/app/routers/submit.py (BackgroundTasks 연동)
+- 검증 결과: 통과 — import 정상, 백엔드 재시작 OK, submit.py에 AIEvaluator 통합 완료
+- 특이사항: AI_EVAL_TASKS 빈 set (Phase 3 확장). FREE_DAILY_LIMIT=3, MAX_RETRIES=3, exponential backoff(2,4,8s). KST 기준 일일 리셋. _call_ai_api는 Phase 3 placeholder (빈 dict 반환). API 키 없으면 should_evaluate=False→ai_status='skipped'
+- 다음 Step에 영향: 없음
+
+### Step 2.25: CacheManager + 외부 API (2026-03-10)
+- 생성/수정한 파일: backend/app/services/cache_manager.py (신규), backend/app/routers/external.py (신규), backend/app/main.py (라우터 등록)
+- 검증 결과: 통과 — import 정상(3개 엔드포인트 확인), 백엔드 재시작 OK
+- 특이사항: ExternalDataCache 모델 활용. upsert는 pg_insert+on_conflict_do_update(index_elements=["data_type","data_key"]). 만료 데이터도 반환 (graceful degradation). 3개 엔드포인트: exchange-rate, hs-code, fta-psr. Scheduler(APScheduler)는 Phase 3에서 추가 예정
+- 다음 Step에 영향: 없음
+
+### Step 2.26: Scenario Validator (2026-03-11)
+- 생성/수정한 파일: backend/scripts/validate_scenario.py (신규 210줄)
+- 검증 결과: 통과 — import 정상
+- 특이사항: ScenarioValidator 클래스 (errors/warnings 분리). 6항목 검증: (1)answer_keys↔task_fields, (2)feedbacks 구조(normal/minor_error/major_error), (3)events 분기 트리(next_event→실존 확인), (4)reference_docs 문서 타입(14종 VALID_DOC_TYPES), (5)같은 task_id 시나리오 간 task_specific_data 키 일관성, (6)금지 용어(학습/실습/훈련). CLI: python -m scripts.validate_scenario [scenario_id]. validate_all()+validate_single() 2모드 지원
 - 다음 Step에 영향: 없음
