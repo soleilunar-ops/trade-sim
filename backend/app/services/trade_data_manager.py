@@ -46,10 +46,19 @@ _TASK_KEY_MAP = {
     "HS_001": "hs",
     "EX_REQ_001": "ex_req",
     "EX_DEC_001": "export_declaration",
+    # 수출 체인1: 영업·계약 (신규)
+    "MARKET_001": "market_research",
+    "BUYER_001": "buyer",
+    "ORDER_001": "order",
     # 수출 체인4: FTA
     "CO_001": "co",
+    "PSR_001": "psr",
+    "OC_001": "oc",
     # 수출 체인5: 대금
     "LC_001": "lc", "LC_002": "lc",
+    "DOC_SET_001": "doc_set",
+    "PAYMENT_001": "payment",
+    "DRAWBACK_001": "drawback",
     # 수입
     "IM_DEC_001": "import_declaration",
 }

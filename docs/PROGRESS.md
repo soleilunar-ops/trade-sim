@@ -8,9 +8,9 @@
 
 ## 현재 상태
 
-**현재 Phase**: Phase 3 완료 + Pre-Phase 4 개선
-**마지막 완료 Step**: Pre-Phase 4: DocViewerPanel 개선 + 레이아웃 2-col 변경
-**다음 진행할 Step**: Phase 4 - Step 4.0 (수출 체인1+4+5)
+**현재 Phase**: Phase 4 진행 중
+**마지막 완료 Step**: Step 4.0: 데이터 수집 (스키마+필드+레이아웃+플로우+AI루브릭)
+**다음 진행할 Step**: Step 4.1: T10 해외시장조사
 **마지막 업데이트**: 2026-03-11
 
 ---
@@ -95,8 +95,21 @@
 - [x] Step 3.12: 체인3 플로우 테스트 (3태스크 A/100)
 - [x] Step 3.13: 크로스체인 + Phase 3 통합 (9태스크 전체 통과, validator 40/40)
 
-### Phase 4: 수출 체인1+4+5 + 이메일 ⬜
-- [ ] Step 4.0 ~ 4.16: T10~T21 + 통합 테스트
+### Phase 4: 수출 체인1+4+5 + 이메일 🔧
+- [x] Step 4.0: 데이터 수집 (스키마+필드+레이아웃+플로우+AI루브릭)
+- [ ] Step 4.1: T10 해외시장조사
+- [ ] Step 4.2: T11 바이어 선별+팔로업
+- [ ] Step 4.3: T12 PI 작성 + 가격 네고
+- [ ] Step 4.4: T13 수출계약 검토
+- [ ] Step 4.5: T14 오더관리
+- [ ] Step 4.6: T15 PSR 판정
+- [ ] Step 4.7: T16 원산지확인서 수집
+- [ ] Step 4.8: T17 C/O 발급
+- [ ] Step 4.9: T18 서류세트 구성
+- [ ] Step 4.10: T19 대금수령/은행네고
+- [ ] Step 4.11: T20 관세환급
+- [ ] Step 4.12: T21 무역 영문이메일 (20상황)
+- [ ] Step 4.13~4.16: 체인 통합 테스트
 
 ### Phase 5: 수입 + 공통 ⬜
 - [ ] Step 5.0 ~ 5.26: T22~T44 + 통합 테스트
@@ -149,6 +162,7 @@
 | 37 | Hotfix: ScenarioPublic JSONB 타입 + NEXT_PUBLIC_API_URL 포트 수정 | 3 |
 | 38 | Step 3.11~3.13: 체인 통합 테스트 + Phase 3 완료 | 3 |
 | 39 | Pre-Phase 4: DocViewerPanel 서류 템플릿 + 2-col 레이아웃 + 인라인 가이드 | 3→4 |
+| 40 | Step 4.0: Phase 4 데이터 수집 — 스키마 24키, 필드 120, 플로우 13, 레이아웃 12, AI 루브릭 | 4 |
 
 ---
 
@@ -427,3 +441,42 @@
   6. 버그 수정: FormPanel select옵션 파싱({choices:[...]}→extractChoices()), ref 타입(HTMLDivElement→any 크로스 요소 대응)
 - 특이사항: Phase 3 검증에서 발견된 shipping_marks 누락 + 참조문서 비완전성 + 3-col 밀집 레이아웃 문제를 Phase 4 전에 해결. 실제 서류 형태 재현을 위한 기반 작업
 - 다음 Step에 영향: Phase 4 시나리오에서 PI/CONTRACT 템플릿 활용 가능
+
+### Pre-Phase 4 보완: PI/CONTRACT 키 통일 (2026-03-11)
+- 생성/수정한 파일:
+  - frontend/src/components/panels/DocViewerPanel.tsx (PI/CONTRACT 템플릿 키 변경)
+  - backend/scripts/seed_ci_scenarios.py (PI/CONTRACT reference_docs + field_mappings 키 변경)
+  - backend/data/tasks/trade_data_schema.json (pi, contract 필드 정의 추가)
+- 검증 결과: 통과 — next build 성공, validator 40/40, E2E 정답=A/100 오답=D/0
+- 변경 내용:
+  1. PI 키 통일: seller→exporter_name, seller_address→exporter_address, buyer→buyer_name, description→product_name (DocViewerPanel + 3 tier reference_docs + field_mappings)
+  2. CONTRACT 키 통일: delivery_date→shipment_date, port_of_loading→port_of_shipment, port_of_discharge→port_of_destination (DocViewerPanel + 3 tier reference_docs)
+  3. CONTRACT 템플릿에 GOODS 섹션 추가 (product_name, quantity, unit_price, total_amount)
+  4. trade_data_schema.json에 pi(18필드), contract(17필드) 정의 추가
+- 특이사항: Phase 4 Step 4.0 계획에서 정의한 canonical 키와 일치시키기 위한 선행 수정
+- 다음 Step에 영향: PI_001, CONTRACT_001 시나리오 생성 시 통일된 키 사용
+
+### Step 4.0: 데이터 수집 (2026-03-11)
+- 생성/수정한 파일:
+  - backend/data/tasks/trade_data_schema.json (co 10필드, lc 18필드, 신규 8키 추가 → 총 24키)
+  - backend/app/services/trade_data_manager.py (_TASK_KEY_MAP 8개 추가 → 총 28개)
+  - backend/scripts/seed_phase4.py (신규 ~600줄: 12태스크 필드+레이아웃+플로우)
+  - backend/data/tasks/ai_rubric_email.json (신규: 이메일 AI 첨삭 루브릭 4카테고리)
+- 검증 결과: 통과 — 10개 항목 전체 통과
+  1. seed_phase4.py 실행 → DB 삽입 정상
+  2. trade_data_schema.json 키 수: 24 (기존 16 + 신규 8)
+  3. _TASK_KEY_MAP 매핑 수: 28 (기존 20 + 신규 8)
+  4. task_fields 수: 228 (Phase 3: 108 + Phase 4: 120)
+  5. task_layouts 수: 21 (Phase 3: 9 + Phase 4: 12)
+  6. task_data_flows 수: 24 (Phase 3: 11 + Phase 4: 13)
+  7. validator 실행 → 40/40 통과
+  8. E2E 채점 테스트 → 정답=A/100, 오답=D/0
+  9. next build → 성공
+  10. PROGRESS.md 업데이트
+- 특이사항:
+  1. PI/CONTRACT 필드는 Pre-Phase 4 보완에서 이미 추가됨 (Step 4.0에서는 co, lc, 8개 신규키만 추가)
+  2. seed_phase4.py는 기존 Phase 3 data_flows를 삭제하지 않음 (from/to 쌍 기준으로 Phase 4 flows만 삭제 후 재삽입)
+  3. AI 루브릭: 문법 30% / 용어 30% / 톤 20% / 완성도 20% (각 5점 만점)
+  4. Phase 4 data_flows 13개: 체인1 내부 4개 + 체인4 3개 + 체인5 6개 (크로스체인 포함)
+  5. DRAWBACK_001 환급액 계산: drawback_rate × export_weight_kg (간이정액환급률 방식)
+- 다음 Step에 영향: Step 4.1~4.12에서 각 태스크별 시나리오+가이드+매핑 생성 시 이 필드/레이아웃 사용

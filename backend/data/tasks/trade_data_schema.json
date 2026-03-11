@@ -6,8 +6,53 @@
       "type": "object",
       "fields": ["buyer", "product", "hs_code", "quantity", "unit_price", "incoterms", "payment", "destination_country"]
     },
-    "pi": {"type": "object", "description": "Proforma Invoice 데이터"},
-    "contract": {"type": "object", "description": "수출계약 데이터"},
+    "pi": {
+      "type": "object",
+      "description": "Proforma Invoice 데이터",
+      "fields": {
+        "pi_no":             {"type": "string",  "label": "PI No."},
+        "pi_date":           {"type": "date",    "label": "Date"},
+        "exporter_name":     {"type": "string",  "label": "Seller/Exporter"},
+        "exporter_address":  {"type": "text",    "label": "Exporter Address"},
+        "buyer_name":        {"type": "string",  "label": "Buyer"},
+        "buyer_address":     {"type": "text",    "label": "Buyer Address"},
+        "product_name":      {"type": "string",  "label": "Description of Goods"},
+        "product_spec":      {"type": "string",  "label": "Specification"},
+        "hs_code":           {"type": "string",  "label": "HS Code"},
+        "quantity":          {"type": "number",  "label": "Quantity"},
+        "unit_price":        {"type": "number",  "label": "Unit Price"},
+        "total_amount":      {"type": "calculated", "label": "Total Amount", "formula": "quantity * unit_price"},
+        "currency":          {"type": "string",  "label": "Currency"},
+        "incoterms":         {"type": "select",  "label": "Incoterms"},
+        "payment_terms":     {"type": "select",  "label": "Terms of Payment"},
+        "delivery_date":     {"type": "date",    "label": "Delivery Date"},
+        "validity_date":     {"type": "date",    "label": "Validity"},
+        "special_terms":     {"type": "text",    "label": "Special Terms"}
+      }
+    },
+    "contract": {
+      "type": "object",
+      "description": "수출계약 데이터",
+      "fields": {
+        "contract_no":         {"type": "string",  "label": "Contract No."},
+        "contract_date":       {"type": "date",    "label": "Date"},
+        "seller_name":         {"type": "string",  "label": "Seller"},
+        "buyer_name":          {"type": "string",  "label": "Buyer"},
+        "product_name":        {"type": "string",  "label": "Description of Goods"},
+        "hs_code":             {"type": "string",  "label": "HS Code"},
+        "quantity":            {"type": "number",  "label": "Quantity"},
+        "unit_price":          {"type": "number",  "label": "Unit Price"},
+        "total_amount":        {"type": "calculated", "label": "Total Amount", "formula": "quantity * unit_price"},
+        "shipment_date":       {"type": "date",    "label": "Shipment Date"},
+        "port_of_shipment":    {"type": "string",  "label": "Port of Shipment"},
+        "port_of_destination": {"type": "string",  "label": "Port of Destination"},
+        "lc_no":               {"type": "string",  "label": "L/C No."},
+        "payment_terms":       {"type": "select",  "label": "Payment Terms"},
+        "insurance":           {"type": "string",  "label": "Insurance"},
+        "packing":             {"type": "string",  "label": "Packing"},
+        "special_conditions":  {"type": "text",    "label": "Special Conditions"}
+      }
+    },
     "ci": {
       "type": "object",
       "description": "Commercial Invoice 데이터",
@@ -172,8 +217,154 @@
       }
     },
     "import_declaration": {"type": "object", "description": "수입신고서 데이터"},
-    "co": {"type": "object", "description": "Certificate of Origin 데이터"},
-    "lc": {"type": "object", "description": "Letter of Credit 데이터"}
+    "co": {
+      "type": "object",
+      "description": "Certificate of Origin 데이터",
+      "fields": {
+        "certificate_no":    {"type": "string",  "label": "Certificate No."},
+        "agreement_type":    {"type": "select",  "label": "협정 유형"},
+        "exporter_name":     {"type": "string",  "label": "Exporter"},
+        "consignee_name":    {"type": "string",  "label": "Consignee"},
+        "producer":          {"type": "string",  "label": "Producer"},
+        "product_name":      {"type": "string",  "label": "Description of Goods"},
+        "hs_code":           {"type": "string",  "label": "HS Code"},
+        "origin_criteria":   {"type": "select",  "label": "Origin Criteria"},
+        "fob_value":         {"type": "number",  "label": "FOB Value"},
+        "issue_date":        {"type": "date",    "label": "Date of Issue"}
+      }
+    },
+    "lc": {
+      "type": "object",
+      "description": "Letter of Credit 데이터",
+      "fields": {
+        "lc_no":                {"type": "string",  "label": "L/C No. (20)"},
+        "issuing_bank":         {"type": "string",  "label": "Issuing Bank"},
+        "date_of_issue":        {"type": "date",    "label": "Date of Issue (31C)"},
+        "expiry_date":          {"type": "date",    "label": "Date of Expiry (31D)"},
+        "applicant":            {"type": "string",  "label": "Applicant (50)"},
+        "beneficiary":          {"type": "string",  "label": "Beneficiary (59)"},
+        "amount":               {"type": "number",  "label": "Amount (32B)"},
+        "currency":             {"type": "string",  "label": "Currency"},
+        "available_with":       {"type": "string",  "label": "Available With (41A)"},
+        "drafts_at":            {"type": "string",  "label": "Drafts at (42C)"},
+        "partial_shipment":     {"type": "select",  "label": "Partial Shipment (43P)"},
+        "transshipment":        {"type": "select",  "label": "Transshipment (43T)"},
+        "port_of_loading":      {"type": "string",  "label": "Port of Loading (44E)"},
+        "port_of_discharge":    {"type": "string",  "label": "Port of Discharge (44F)"},
+        "latest_shipment_date": {"type": "date",    "label": "Latest Shipment (44C)"},
+        "description_of_goods": {"type": "text",    "label": "Description of Goods (45A)"},
+        "documents_required":   {"type": "text",    "label": "Documents Required (46A)"},
+        "additional_conditions": {"type": "text",   "label": "Additional Conditions (47A)"}
+      }
+    },
+    "market_research": {
+      "type": "object",
+      "description": "해외시장조사 데이터",
+      "fields": {
+        "target_country":    {"type": "string",  "label": "대상 국가"},
+        "target_product":    {"type": "string",  "label": "대상 품목"},
+        "market_size":       {"type": "string",  "label": "시장 규모"},
+        "growth_rate":       {"type": "string",  "label": "성장률"},
+        "major_competitors": {"type": "text",    "label": "주요 경쟁사"},
+        "entry_barriers":    {"type": "text",    "label": "진입 장벽"},
+        "recommendation":    {"type": "text",    "label": "권고사항"}
+      }
+    },
+    "buyer": {
+      "type": "object",
+      "description": "바이어 선별 데이터",
+      "fields": {
+        "company_name":      {"type": "string",  "label": "회사명"},
+        "contact_name":      {"type": "string",  "label": "담당자"},
+        "country":           {"type": "string",  "label": "국가"},
+        "product_interest":  {"type": "string",  "label": "관심 품목"},
+        "annual_volume":     {"type": "string",  "label": "연간 거래량"},
+        "credit_rating":     {"type": "select",  "label": "신용 등급"},
+        "follow_up_status":  {"type": "select",  "label": "팔로업 상태"}
+      }
+    },
+    "order": {
+      "type": "object",
+      "description": "오더 관리 데이터",
+      "fields": {
+        "order_no":      {"type": "string",  "label": "Order No."},
+        "order_date":    {"type": "date",    "label": "Order Date"},
+        "buyer_name":    {"type": "string",  "label": "Buyer"},
+        "product_name":  {"type": "string",  "label": "Product"},
+        "quantity":      {"type": "number",  "label": "Quantity"},
+        "unit_price":    {"type": "number",  "label": "Unit Price"},
+        "total_amount":  {"type": "calculated", "label": "Total Amount", "formula": "quantity * unit_price"},
+        "delivery_date": {"type": "date",    "label": "Delivery Date"},
+        "status":        {"type": "select",  "label": "Status"},
+        "remarks":       {"type": "text",    "label": "Remarks"}
+      }
+    },
+    "psr": {
+      "type": "object",
+      "description": "PSR 판정 데이터",
+      "fields": {
+        "hs_code":              {"type": "string",  "label": "HS Code"},
+        "fta_agreement":        {"type": "select",  "label": "FTA 협정"},
+        "origin_criteria":      {"type": "select",  "label": "원산지 기준"},
+        "rvc_threshold":        {"type": "number",  "label": "RVC 기준치 (%)"},
+        "ctc_rule":             {"type": "string",  "label": "CTC 규칙"},
+        "determination_result": {"type": "select",  "label": "판정 결과"},
+        "bom_summary":          {"type": "text",    "label": "BOM 요약"}
+      }
+    },
+    "oc": {
+      "type": "object",
+      "description": "원산지확인서 데이터",
+      "fields": {
+        "supplier_name":       {"type": "string",  "label": "공급자명"},
+        "product_name":        {"type": "string",  "label": "품명"},
+        "hs_code":             {"type": "string",  "label": "HS Code"},
+        "origin_country":      {"type": "string",  "label": "원산지"},
+        "origin_criteria_met": {"type": "select",  "label": "원산지 기준 충족"},
+        "confirmation_date":   {"type": "date",    "label": "확인일"},
+        "document_no":         {"type": "string",  "label": "확인서 번호"}
+      }
+    },
+    "doc_set": {
+      "type": "object",
+      "description": "서류세트 구성 데이터",
+      "fields": {
+        "lc_no":             {"type": "string",  "label": "L/C No."},
+        "checklist_items":   {"type": "text",    "label": "체크리스트"},
+        "ci_attached":       {"type": "select",  "label": "CI 첨부"},
+        "pl_attached":       {"type": "select",  "label": "PL 첨부"},
+        "bl_attached":       {"type": "select",  "label": "B/L 첨부"},
+        "co_attached":       {"type": "select",  "label": "C/O 첨부"},
+        "insurance_attached": {"type": "select", "label": "보험증권 첨부"},
+        "discrepancy_count": {"type": "number",  "label": "Discrepancy 수"}
+      }
+    },
+    "payment": {
+      "type": "object",
+      "description": "대금 수령 데이터",
+      "fields": {
+        "payment_method":    {"type": "select",  "label": "결제 방법"},
+        "amount":            {"type": "number",  "label": "금액"},
+        "currency":          {"type": "string",  "label": "통화"},
+        "bank_name":         {"type": "string",  "label": "은행명"},
+        "negotiation_date":  {"type": "date",    "label": "네고 일자"},
+        "maturity_date":     {"type": "date",    "label": "만기일"},
+        "status":            {"type": "select",  "label": "상태"},
+        "remittance_no":     {"type": "string",  "label": "송금 번호"}
+      }
+    },
+    "drawback": {
+      "type": "object",
+      "description": "관세환급 데이터",
+      "fields": {
+        "declaration_no":    {"type": "string",     "label": "수출신고번호"},
+        "export_amount_krw": {"type": "number",     "label": "수출금액 (KRW)"},
+        "drawback_rate":     {"type": "number",     "label": "환급률 (%)"},
+        "drawback_amount":   {"type": "calculated", "label": "환급액", "formula": "export_amount_krw * drawback_rate / 100"},
+        "application_date":  {"type": "date",       "label": "신청일"},
+        "status":            {"type": "select",     "label": "상태"}
+      }
+    }
   },
   "rules": [
     "최상위 키는 고정. 새 문서 유형 추가 시 이 파일 업데이트 필수",
