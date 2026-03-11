@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 4 진행 중
-**마지막 완료 Step**: Step 4.0: 데이터 수집 (스키마+필드+레이아웃+플로우+AI루브릭)
-**다음 진행할 Step**: Step 4.1: T10 해외시장조사
+**마지막 완료 Step**: Step 4.1: T10 해외시장조사 (MARKET_001)
+**다음 진행할 Step**: Step 4.2: T11 바이어 선별+팔로업
 **마지막 업데이트**: 2026-03-11
 
 ---
@@ -97,7 +97,7 @@
 
 ### Phase 4: 수출 체인1+4+5 + 이메일 🔧
 - [x] Step 4.0: 데이터 수집 (스키마+필드+레이아웃+플로우+AI루브릭)
-- [ ] Step 4.1: T10 해외시장조사
+- [x] Step 4.1: T10 해외시장조사
 - [ ] Step 4.2: T11 바이어 선별+팔로업
 - [ ] Step 4.3: T12 PI 작성 + 가격 네고
 - [ ] Step 4.4: T13 수출계약 검토
@@ -163,6 +163,7 @@
 | 38 | Step 3.11~3.13: 체인 통합 테스트 + Phase 3 완료 | 3 |
 | 39 | Pre-Phase 4: DocViewerPanel 서류 템플릿 + 2-col 레이아웃 + 인라인 가이드 | 3→4 |
 | 40 | Step 4.0: Phase 4 데이터 수집 — 스키마 24키, 필드 120, 플로우 13, 레이아웃 12, AI 루브릭 | 4 |
+| 41 | Step 4.1: T10 해외시장조사 — 3시나리오, 30가이드, MARKET_DATA 템플릿 | 4 |
 
 ---
 
@@ -480,3 +481,22 @@
   4. Phase 4 data_flows 13개: 체인1 내부 4개 + 체인4 3개 + 체인5 6개 (크로스체인 포함)
   5. DRAWBACK_001 환급액 계산: drawback_rate × export_weight_kg (간이정액환급률 방식)
 - 다음 Step에 영향: Step 4.1~4.12에서 각 태스크별 시나리오+가이드+매핑 생성 시 이 필드/레이아웃 사용
+
+### Step 4.1: T10 해외시장조사 (2026-03-11)
+- 생성/수정한 파일:
+  - backend/scripts/seed_market_scenarios.py (신규 ~250줄)
+  - backend/scripts/validate_scenario.py (MARKET_DATA 문서 타입 추가)
+- 검증 결과: 통과 — 5개 항목 전체 통과
+  1. seed 실행: 30 가이드텍스트 + 3 시나리오 삽입
+  2. validator: 43개 시나리오 전체 통과 (오류 0, 경고 0)
+  3. E2E: 정답=A/100.0, 오답=D/0.0
+  4. next build: 성공
+  5. PROGRESS.md 업데이트
+- 특이사항:
+  1. 3개 시나리오: NCS(베트남 주방용품/김과장), 대기업(중국 반도체/이차장→상무님), 중소(일본 화장품/박대표)
+  2. 10필드 × 3레벨 = 30 가이드텍스트 (target_country, target_product, market_size 등)
+  3. field_mappings 없음 (체인1 첫 번째 태스크이므로 이전 데이터 참조 불요)
+  4. 모든 시나리오에 time_pressure 이벤트 (보고서 마감/경쟁사 정보)
+  5. reference_docs: doc_type="MARKET_DATA" (validator에 추가)
+  6. ReportPanel 레이아웃 (Report50/Form50)
+- 다음 Step에 영향: MARKET_001 → BUYER_001 데이터 플로우 (context)
