@@ -159,6 +159,47 @@ _SMALL_SI_ANSWER = {
     "special_instruction": "",
 }
 
+# 완전한 CI 참조 데이터 (DocViewerPanel 서류 템플릿 대응)
+_NCS_CI_REF = {
+    "invoice_no": "CI-2026-018", "invoice_date": "2026-03-15",
+    "exporter_name": "Hansung Kitchenware Co., Ltd.",
+    "exporter_address": "27 Gasan Digital 1-ro, Geumcheon-gu, Seoul 08505, Korea",
+    "consignee_name": "VN Home Supplies Co., Ltd.",
+    "consignee_address": "789 Le Loi Street, District 1, Ho Chi Minh City, Vietnam",
+    "lc_no": "SC-2026-VN-018", "payment_terms": "T/T after shipment",
+    "incoterms": "FOB", "country_of_origin": "Republic of Korea",
+    "description": "Stainless Steel Frying Pan 28cm, Model HK-FP28, Non-stick Coating",
+    "hs_code": "7323.93.1000", "quantity": 2000,
+    "unit_price": 8.50, "total_amount": 17000.00, "currency": "USD",
+}
+
+_LARGE_CI_REF = {
+    "invoice_no": "CI-2026-042", "invoice_date": "2026-03-20",
+    "exporter_name": "KoreSemi Inc.",
+    "exporter_address": "150 Pangyo-ro, Bundang-gu, Seongnam-si, Gyeonggi-do 13494, Korea",
+    "consignee_name": "Shanghai Digital Technology Co., Ltd.",
+    "consignee_address": "Building 8, No.388 Zhangjiang Road, Pudong, Shanghai 201203, China",
+    "lc_no": "BOCHK/2026/LC/001589", "payment_terms": "L/C at sight",
+    "incoterms": "CIF", "country_of_origin": "Republic of Korea",
+    "description": "DDR5 SDRAM Module 16GB, Model KS-D5-16G-4800, RoHS Compliant",
+    "hs_code": "8542.32.1010", "quantity": 10000,
+    "unit_price": 45.00, "total_amount": 450000.00, "currency": "USD",
+}
+
+_SMALL_CI_REF = {
+    "invoice_no": "CI-2026-007", "invoice_date": "2026-03-12",
+    "exporter_name": "K-Beauty Lab Co., Ltd.",
+    "exporter_address": "12 Seongsu-ro, Seongdong-gu, Seoul 04780, Korea",
+    "consignee_name": "Tokyo Beauty Import Inc.",
+    "consignee_address": "3-5-7 Ginza, Chuo-ku, Tokyo 104-0061, Japan",
+    "lc_no": "PO-2026-JP-1205", "payment_terms": "T/T in advance",
+    "incoterms": "FOB", "country_of_origin": "Republic of Korea",
+    "description": "Premium Sheet Mask Set (10 types x 100ea), Hyaluronic Acid Formula",
+    "hs_code": "3304.99.1000", "quantity": 5000,
+    "unit_price": 3.20, "total_amount": 16000.00, "currency": "USD",
+}
+
+
 def _si_ref_docs(ci_data):
     return [{"doc_type": "CI", "doc_name": "Commercial Invoice", "data": ci_data}]
 
@@ -176,7 +217,7 @@ SI_SCENARIOS = [
         "scenario_text": "김과장: \"CI, PL 다 됐으니 이제 포워더한테 선적지시서(S/I) 보내야 해요. CI/PL 참고해서 S/I 작성해주세요. FOB 조건이니까 운임은 Collect로 하면 됩니다.\"",
         "situation_from": "manager", "time_pressure": False, "difficulty": 1, "version": "1.0", "industry": None,
         "task_specific_data": {"product_name": "스테인리스 프라이팬 28cm", "forwarder": "한진해운 부산지점"},
-        "reference_docs": _si_ref_docs({"exporter_name": "Hansung Kitchenware Co., Ltd.", "exporter_address": "27 Gasan Digital 1-ro, Geumcheon-gu, Seoul 08505, Korea", "consignee_name": "VN Home Supplies Co., Ltd.", "consignee_address": "789 Le Loi Street, District 1, Ho Chi Minh City, Vietnam", "description": "Stainless Steel Frying Pan 28cm, Model HK-FP28, Non-stick Coating", "quantity": 2000, "incoterms": "FOB", "port_of_loading": "Busan, Korea", "port_of_discharge": "Ho Chi Minh City, Vietnam"}),
+        "reference_docs": _si_ref_docs(_NCS_CI_REF),
         "answer_keys": _NCS_SI_ANSWER, "events": [], "feedbacks": _si_feedbacks("김과장"),
     },
     {
@@ -185,7 +226,7 @@ SI_SCENARIOS = [
         "scenario_text": "선적일이 임박했다. 포워더에게 S/I를 당일 중으로 전달해야 한다. CI/PL 데이터를 기반으로 S/I를 작성하라.",
         "situation_from": "system", "time_pressure": True, "difficulty": 4, "version": "1.0", "industry": None,
         "task_specific_data": {"product_name": "스테인리스 프라이팬 28cm", "forwarder": "한진해운 부산지점"},
-        "reference_docs": _si_ref_docs({"exporter_name": "Hansung Kitchenware Co., Ltd.", "exporter_address": "27 Gasan Digital 1-ro, Geumcheon-gu, Seoul 08505, Korea", "consignee_name": "VN Home Supplies Co., Ltd.", "consignee_address": "789 Le Loi Street, District 1, Ho Chi Minh City, Vietnam", "description": "Stainless Steel Frying Pan 28cm, Model HK-FP28, Non-stick Coating", "quantity": 2000, "incoterms": "FOB", "port_of_loading": "Busan, Korea", "port_of_discharge": "Ho Chi Minh City, Vietnam"}),
+        "reference_docs": _si_ref_docs(_NCS_CI_REF),
         "answer_keys": _NCS_SI_ANSWER, "events": [{"trigger": "on_load", "type": "time_pressure", "text": "포워더가 오늘 마감이라 S/I를 급히 요청합니다.", "requires_response": False}],
         "feedbacks": _si_feedbacks("김과장"),
     },
@@ -195,7 +236,7 @@ SI_SCENARIOS = [
         "scenario_text": "이차장: \"상해 건 L/C 선적기일이 4월 말까지야. 포워더한테 S/I 넣어야 하니까 작성해줘. CIF 조건이니까 운임은 Prepaid야. Consignee는 L/C 건이라 'To Order of Bank of China'로 넣어.\"",
         "situation_from": "manager", "time_pressure": False, "difficulty": 2, "version": "1.0", "industry": "반도체",
         "task_specific_data": {"product_name": "DDR5 SDRAM 모듈", "forwarder": "Maersk Korea"},
-        "reference_docs": _si_ref_docs({"exporter_name": "KoreSemi Inc.", "exporter_address": "150 Pangyo-ro, Bundang-gu, Seongnam-si, Gyeonggi-do 13494, Korea", "consignee_name": "Shanghai Digital Technology Co., Ltd.", "consignee_address": "Building 8, No.388 Zhangjiang Road, Pudong, Shanghai 201203, China", "description": "DDR5 SDRAM Module 16GB, Model KS-D5-16G-4800, RoHS Compliant", "quantity": 10000, "incoterms": "CIF", "port_of_loading": "Busan, Korea", "port_of_discharge": "Shanghai, China"}),
+        "reference_docs": _si_ref_docs(_LARGE_CI_REF),
         "answer_keys": _LARGE_SI_ANSWER, "events": [], "feedbacks": _si_feedbacks("이차장"),
     },
     {
@@ -204,7 +245,7 @@ SI_SCENARIOS = [
         "scenario_text": "박대표: \"도쿄 건 빨리 포워더한테 연락해서 부킹 잡아야 해. S/I 작성해서 포워더 메일로 보내줘. CI/PL 참고하면 돼.\"",
         "situation_from": "manager", "time_pressure": False, "difficulty": 1, "version": "1.0", "industry": "화장품",
         "task_specific_data": {"product_name": "프리미엄 시트 마스크 세트", "forwarder": "범한판토스"},
-        "reference_docs": _si_ref_docs({"exporter_name": "K-Beauty Lab Co., Ltd.", "exporter_address": "12 Seongsu-ro, Seongdong-gu, Seoul 04780, Korea", "consignee_name": "Tokyo Beauty Import Inc.", "consignee_address": "3-5-7 Ginza, Chuo-ku, Tokyo 104-0061, Japan", "description": "Premium Sheet Mask Set (10 types x 100ea), Hyaluronic Acid Formula", "quantity": 5000, "incoterms": "FOB", "port_of_loading": "Busan, Korea", "port_of_discharge": "Tokyo, Japan"}),
+        "reference_docs": _si_ref_docs(_SMALL_CI_REF),
         "answer_keys": _SMALL_SI_ANSWER, "events": [], "feedbacks": _si_feedbacks("박대표"),
     },
 ]

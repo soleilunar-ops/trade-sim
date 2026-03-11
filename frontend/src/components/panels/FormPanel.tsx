@@ -2,11 +2,13 @@
 
 import { useMemo } from 'react'
 import { useForm, UseFormReturn } from 'react-hook-form'
-import { TaskField } from '@/types/task'
+import { TaskField, GuideText } from '@/types/task'
 import { useFormStore } from '@/stores/formStore'
+import { useGuideStore } from '@/stores/guideStore'
 
 interface FormPanelProps {
   fields: TaskField[]
+  guideTexts?: GuideText[]
   onFieldFocus?: (fieldKey: string) => void
   formRef?: (methods: UseFormReturn) => void
 }
@@ -51,6 +53,18 @@ function buildValidation(field: TaskField) {
   return rules
 }
 
+/**
+ * options 필드에서 선택지 배열 추출
+ */
+function extractChoices(options: Record<string, any> | null): string[] {
+  if (!options) return []
+  // {choices: ["A","B"]} 형식
+  if (options.choices && Array.isArray(options.choices)) return options.choices
+  // ["A","B"] 형식
+  if (Array.isArray(options)) return options
+  return []
+}
+
 function FieldInput({
   field,
   form,
@@ -77,22 +91,13 @@ function FieldInput({
       return <textarea {...commonProps} rows={3} className={`${baseClass} resize-y`} />
 
     case 'select': {
-      const choices = field.options
-        ? Array.isArray(field.options) ? field.options : Object.entries(field.options)
-        : []
+      const choices = extractChoices(field.options)
       return (
         <select {...commonProps} className={baseClass}>
           <option value="">-- 선택 --</option>
-          {Array.isArray(field.options)
-            ? choices.map((opt: any) => (
-                <option key={opt.value ?? opt} value={opt.value ?? opt}>
-                  {opt.label ?? opt}
-                </option>
-              ))
-            : (choices as [string, string][]).map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
-              ))
-          }
+          {choices.map((opt) => (
+            <option key={opt} value={opt}>{opt}</option>
+          ))}
         </select>
       )
     }
@@ -122,9 +127,39 @@ function FieldInput({
   }
 }
 
-export default function FormPanel({ fields, onFieldFocus, formRef }: FormPanelProps) {
+/* ─── Inline Guide Hint ─── */
+
+function InlineGuide({ fieldKey, guideTexts, guideLevels }: {
+  fieldKey: string
+  guideTexts: GuideText[]
+  guideLevels: Record<string, number>
+}) {
+  const level = guideLevels[fieldKey] ?? 3
+
+  // Find guide text for current level, fallback to lower
+  let guide: GuideText | undefined
+  for (let lv = level; lv >= 1; lv--) {
+    guide = guideTexts.find((g) => g.field_key === fieldKey && g.guide_level === lv)
+    if (guide) break
+  }
+
+  if (!guide) return null
+
+  return (
+    <div className="mt-1.5 flex items-start gap-1.5 text-xs text-blue-700 bg-blue-50 border border-blue-100 rounded px-2.5 py-1.5">
+      <span className="shrink-0 bg-blue-200 text-blue-800 rounded px-1 py-0.5 text-[10px] font-medium leading-none mt-0.5">
+        Lv{guide.guide_level}
+      </span>
+      <span className="leading-relaxed">{guide.guide_text}</span>
+    </div>
+  )
+}
+
+export default function FormPanel({ fields, guideTexts, onFieldFocus, formRef }: FormPanelProps) {
   const form = useForm({ mode: 'onBlur' })
+  const currentFieldKey = useFormStore((s) => s.currentFieldKey)
   const setCurrentFieldKey = useFormStore((s) => s.setCurrentFieldKey)
+  const { guideEnabled, toggleGuide, guideLevels } = useGuideStore()
   const sections = useMemo(() => groupBySection(fields), [fields])
 
   // 부모에게 form methods 전달 (handleSubmit 등)
@@ -143,47 +178,83 @@ export default function FormPanel({ fields, onFieldFocus, formRef }: FormPanelPr
     )
   }
 
+  const hasGuides = guideTexts && guideTexts.length > 0
+
   return (
-    <div className="space-y-6">
-      {sections.map((group, gi) => (
-        <fieldset key={gi} className="space-y-4">
-          {group.section && (
-            <legend className="text-sm font-semibold text-gray-700 border-b border-gray-200 pb-1 mb-2 w-full">
-              {group.section}
-            </legend>
-          )}
+    <div className="flex flex-col h-full">
+      {/* Guide toggle header */}
+      {hasGuides && (
+        <div className="flex items-center justify-between px-4 py-1.5 border-b border-gray-200 bg-gray-50 shrink-0">
+          <span className="text-xs text-gray-500">
+            {guideEnabled ? '가이드 ON' : '가이드 OFF'}
+          </span>
+          <button
+            onClick={toggleGuide}
+            className={`relative w-9 h-[18px] rounded-full transition-colors ${
+              guideEnabled ? 'bg-blue-500' : 'bg-gray-300'
+            }`}
+          >
+            <span
+              className={`absolute top-[2px] w-[14px] h-[14px] bg-white rounded-full shadow transition-transform ${
+                guideEnabled ? 'translate-x-[18px]' : 'translate-x-[2px]'
+              }`}
+            />
+          </button>
+        </div>
+      )}
 
-          {group.fields.map((field) => {
-            const error = form.formState.errors[field.field_key]
-            return (
-              <div key={field.field_key}>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  {field.field_label}
-                  {field.is_required && <span className="text-red-500 ml-0.5">*</span>}
-                  {field.is_critical && (
-                    <span className="ml-1.5 text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded">
-                      중요
-                    </span>
+      {/* Form body */}
+      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-5">
+        {sections.map((group, gi) => (
+          <fieldset key={gi} className="space-y-3">
+            {group.section && (
+              <legend className="text-xs font-semibold text-gray-600 border-b border-gray-200 pb-1 mb-1.5 w-full uppercase tracking-wide">
+                {group.section}
+              </legend>
+            )}
+
+            {group.fields.map((field) => {
+              const error = form.formState.errors[field.field_key]
+              const isFocused = currentFieldKey === field.field_key
+              return (
+                <div key={field.field_key}>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    {field.field_label}
+                    {field.is_required && <span className="text-red-500 ml-0.5">*</span>}
+                    {field.is_critical && (
+                      <span className="ml-1.5 text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded">
+                        중요
+                      </span>
+                    )}
+                  </label>
+
+                  <FieldInput
+                    field={field}
+                    form={form}
+                    onFocus={() => handleFocus(field.field_key)}
+                  />
+
+                  {/* Inline guide hint — shown for focused field when guide is ON */}
+                  {hasGuides && guideEnabled && isFocused && (
+                    <InlineGuide
+                      fieldKey={field.field_key}
+                      guideTexts={guideTexts!}
+                      guideLevels={guideLevels}
+                    />
                   )}
-                </label>
 
-                <FieldInput
-                  field={field}
-                  form={form}
-                  onFocus={() => handleFocus(field.field_key)}
-                />
-
-                {field.help_text && !error && (
-                  <p className="mt-1 text-xs text-gray-400">{field.help_text}</p>
-                )}
-                {error && (
-                  <p className="mt-1 text-xs text-red-500">{error.message as string}</p>
-                )}
-              </div>
-            )
-          })}
-        </fieldset>
-      ))}
+                  {field.help_text && !error && !isFocused && (
+                    <p className="mt-1 text-xs text-gray-400">{field.help_text}</p>
+                  )}
+                  {error && (
+                    <p className="mt-1 text-xs text-red-500">{error.message as string}</p>
+                  )}
+                </div>
+              )
+            })}
+          </fieldset>
+        ))}
+      </div>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-"""Step 3.3: PL_001 시드 — 1 시나리오 + 36 가이드텍스트 + 5 필드매핑.
+"""Step 3.3: PL_001 시드 — 1 시나리오 + 39 가이드텍스트 + 5 필드매핑.
 
 PL은 Tier/연차 차이가 미미하므로 시나리오 1종만 생성.
 CI의 NCS 제품(스테인리스 프라이팬)을 기반으로 작성.
@@ -15,7 +15,7 @@ from app.models.task_result import TaskResult
 
 
 # ============================================================
-# 1. 가이드 텍스트: 12 필드 × 3 레벨 = 36개
+# 1. 가이드 텍스트: 13 필드 × 3 레벨 = 39개
 # ============================================================
 
 PL_GUIDE_TEXTS = [
@@ -107,6 +107,14 @@ PL_GUIDE_TEXTS = [
     {"field_key": "gross_weight_kg", "guide_level": 1,
      "guide_text": "총중량(KG)"},
 
+    # shipping_marks
+    {"field_key": "shipping_marks", "guide_level": 3,
+     "guide_text": "포장 외부에 표시하는 식별 마크(화인)를 입력하세요. 통상 'N/M(No Marks)'이거나 바이어 지정 마크를 기재합니다. CI·PL·B/L에서 Shipping Marks가 모두 일치해야 합니다. L/C 건은 L/C에 지정된 마크와 동일해야 합니다."},
+    {"field_key": "shipping_marks", "guide_level": 2,
+     "guide_text": "포장 외부 마크. N/M 또는 바이어 지정. CI·BL과 일치."},
+    {"field_key": "shipping_marks", "guide_level": 1,
+     "guide_text": "화인 (CI·BL 일치)"},
+
     # measurement_cbm
     {"field_key": "measurement_cbm", "guide_level": 3,
      "guide_text": "용적(Measurement)을 CBM(Cubic Meter) 단위로 입력하세요. '가로(m) × 세로(m) × 높이(m) × 박스 수'로 계산합니다. 예: 0.40m × 0.35m × 0.25m × 100박스 = 3.5 CBM. 컨테이너 적재 계획(CLP)과 해상운임 산정에 사용됩니다."},
@@ -172,14 +180,19 @@ PL_SCENARIOS = [
                     "invoice_no": "CI-2026-018",
                     "invoice_date": "2026-03-15",
                     "exporter_name": "Hansung Kitchenware Co., Ltd.",
+                    "exporter_address": "27 Gasan Digital 1-ro, Geumcheon-gu, Seoul 08505, Korea",
                     "consignee_name": "VN Home Supplies Co., Ltd.",
+                    "consignee_address": "789 Le Loi Street, District 1, Ho Chi Minh City, Vietnam",
+                    "lc_no": "SC-2026-VN-018",
+                    "payment_terms": "T/T after shipment",
+                    "incoterms": "FOB",
+                    "country_of_origin": "Republic of Korea",
                     "description": "Stainless Steel Frying Pan 28cm, Model HK-FP28, Non-stick Coating",
+                    "hs_code": "7323.93.1000",
                     "quantity": 2000,
                     "unit_price": 8.50,
                     "total_amount": 17000.00,
                     "currency": "USD",
-                    "incoterms": "FOB",
-                    "payment_terms": "T/T after shipment",
                 },
             },
         ],
@@ -193,6 +206,7 @@ PL_SCENARIOS = [
             "quantity": 2000,
             "package_type": "Carton",
             "total_packages": 100,
+            "shipping_marks": "N/M",
             "net_weight_kg": 1800.0,
             "gross_weight_kg": 2000.0,
             "measurement_cbm": 3.50,

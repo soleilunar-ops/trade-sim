@@ -127,7 +127,8 @@ PL_FIELDS = [
     {"task_id": "PL_001", "field_key": "total_packages", "field_label": "Total Packages", "field_type": "number", "field_order": 9, "is_required": True, "is_critical": False, "section": "goods", "validation_rule": {"min": 1}},
     {"task_id": "PL_001", "field_key": "net_weight_kg", "field_label": "Net Weight (KG)", "field_type": "number", "field_order": 10, "is_required": True, "is_critical": True, "section": "weight", "validation_rule": {"min": 0.01}},
     {"task_id": "PL_001", "field_key": "gross_weight_kg", "field_label": "Gross Weight (KG)", "field_type": "number", "field_order": 11, "is_required": True, "is_critical": True, "section": "weight", "validation_rule": {"min": 0.01}, "help_text": "Net Weight + 포장재 중량"},
-    {"task_id": "PL_001", "field_key": "measurement_cbm", "field_label": "Measurement (CBM)", "field_type": "number", "field_order": 12, "is_required": True, "is_critical": False, "section": "weight", "validation_rule": {"min": 0.001}},
+    {"task_id": "PL_001", "field_key": "shipping_marks", "field_label": "Shipping Marks (화인)", "field_type": "text", "field_order": 12, "is_required": False, "is_critical": False, "section": "goods", "placeholder": "N/M or as per contract", "help_text": "포장 외부 식별 마크. CI·BL과 일치해야 함"},
+    {"task_id": "PL_001", "field_key": "measurement_cbm", "field_label": "Measurement (CBM)", "field_type": "number", "field_order": 13, "is_required": True, "is_critical": False, "section": "weight", "validation_rule": {"min": 0.001}},
 ]
 
 # ============================================================
@@ -302,13 +303,13 @@ DATA_FLOWS = [
 LAYOUTS = [
     {
         "task_id": "CI_001",
-        "layout_desktop": {"top": "ScenarioBar", "left": {"panel": "DocViewerPanel", "width": "30%"}, "center": {"panel": "FormPanel", "width": "40%"}, "right": {"panel": "GuidePanel", "width": "30%"}, "bottom": "FeedbackPanel"},
+        "layout_desktop": {"top": "ScenarioBar", "left": {"panel": "DocViewerPanel", "width": "50%"}, "right": {"panel": "FormPanel", "width": "50%"}, "bottom": "FeedbackPanel"},
         "layout_mobile": {"tabs": [{"name": "작성", "panel": "FormPanel"}, {"name": "참조문서", "panel": "DocViewerPanel"}, {"name": "가이드", "panel": "GuidePanel"}], "default_tab": "작성"},
         "panel_config": {},
     },
     {
         "task_id": "PL_001",
-        "layout_desktop": {"top": "ScenarioBar", "left": {"panel": "DocViewerPanel", "width": "30%"}, "center": {"panel": "FormPanel", "width": "40%"}, "right": {"panel": "GuidePanel", "width": "30%"}, "bottom": "FeedbackPanel"},
+        "layout_desktop": {"top": "ScenarioBar", "left": {"panel": "DocViewerPanel", "width": "50%"}, "right": {"panel": "FormPanel", "width": "50%"}, "bottom": "FeedbackPanel"},
         "layout_mobile": {"tabs": [{"name": "작성", "panel": "FormPanel"}, {"name": "참조문서", "panel": "DocViewerPanel"}, {"name": "가이드", "panel": "GuidePanel"}], "default_tab": "작성"},
         "panel_config": {},
     },
@@ -338,19 +339,19 @@ LAYOUTS = [
     },
     {
         "task_id": "HS_001",
-        "layout_desktop": {"top": "ScenarioBar", "left": {"panel": "TreePanel", "width": "40%"}, "center": {"panel": "FormPanel", "width": "30%"}, "right": {"panel": "GuidePanel", "width": "30%"}, "bottom": "FeedbackPanel"},
+        "layout_desktop": {"top": "ScenarioBar", "left": {"panel": "TreePanel", "width": "50%"}, "right": {"panel": "FormPanel", "width": "50%"}, "bottom": "FeedbackPanel"},
         "layout_mobile": {"tabs": [{"name": "HS코드", "panel": "TreePanel"}, {"name": "확인", "panel": "FormPanel"}, {"name": "가이드", "panel": "GuidePanel"}], "default_tab": "HS코드"},
         "panel_config": {"TreePanel": {"targetField": "hs_code_10"}},
     },
     {
         "task_id": "EX_REQ_001",
-        "layout_desktop": {"top": "ScenarioBar", "center": {"panel": "FormPanel", "width": "60%"}, "right": {"panel": "GuidePanel", "width": "40%"}, "bottom": "FeedbackPanel"},
+        "layout_desktop": {"top": "ScenarioBar", "center": {"panel": "FormPanel", "width": "100%"}, "bottom": "FeedbackPanel"},
         "layout_mobile": {"tabs": [{"name": "확인", "panel": "FormPanel"}, {"name": "가이드", "panel": "GuidePanel"}], "default_tab": "확인"},
         "panel_config": {},
     },
     {
         "task_id": "EX_DEC_001",
-        "layout_desktop": {"top": "ScenarioBar", "left": {"panel": "DocViewerPanel", "width": "25%"}, "center": {"panel": "FormPanel", "width": "40%"}, "right": {"panel": "CalcPanel", "width": "35%"}, "bottom": "FeedbackPanel"},
+        "layout_desktop": {"top": "ScenarioBar", "left": {"panel": "DocViewerPanel", "width": "45%"}, "center": {"panel": "FormPanel", "width": "55%"}, "bottom": "FeedbackPanel"},
         "layout_mobile": {"tabs": [{"name": "신고서", "panel": "FormPanel"}, {"name": "참조", "panel": "DocViewerPanel"}, {"name": "계산", "panel": "CalcPanel"}, {"name": "가이드", "panel": "GuidePanel"}], "default_tab": "신고서"},
         "panel_config": {"CalcPanel": {"calc_type": "exchange"}},
     },

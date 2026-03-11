@@ -109,6 +109,7 @@ export default function TaskWorkPage() {
   const panelProps: Record<string, any> = {
     FormPanel: {
       fields: task.fields,
+      guideTexts: task.guide_texts,
       formRef: (methods: UseFormReturn) => {
         formMethodsRef.current = methods
       },

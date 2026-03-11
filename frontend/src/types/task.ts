@@ -30,6 +30,7 @@ export interface GuideText {
 
 export interface ReferenceDoc {
   doc_type: string  // PI, CONTRACT, PO, LC 등
-  title: string
+  doc_name?: string  // API에서 전달되는 서류명
+  title?: string
   data: Record<string, any>  // 필드-값 쌍
 }

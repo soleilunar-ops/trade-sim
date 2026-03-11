@@ -8,8 +8,8 @@
 
 ## 현재 상태
 
-**현재 Phase**: Phase 3 완료
-**마지막 완료 Step**: Phase 3 - Step 3.13: 체인 통합 테스트 + Phase 3 완료
+**현재 Phase**: Phase 3 완료 + Pre-Phase 4 개선
+**마지막 완료 Step**: Pre-Phase 4: DocViewerPanel 개선 + 레이아웃 2-col 변경
 **다음 진행할 Step**: Phase 4 - Step 4.0 (수출 체인1+4+5)
 **마지막 업데이트**: 2026-03-11
 
@@ -148,6 +148,7 @@
 | 36 | Step 3.3~3.10: T02~T09 시나리오 전체 (31시나리오, 279가이드, 37매핑) | 3 |
 | 37 | Hotfix: ScenarioPublic JSONB 타입 + NEXT_PUBLIC_API_URL 포트 수정 | 3 |
 | 38 | Step 3.11~3.13: 체인 통합 테스트 + Phase 3 완료 | 3 |
+| 39 | Pre-Phase 4: DocViewerPanel 서류 템플릿 + 2-col 레이아웃 + 인라인 가이드 | 3→4 |
 
 ---
 
@@ -403,3 +404,26 @@
   6. next build: 10개 라우트 성공
 - Hotfix 포함: ScenarioPublic JSONB 타입(dict→Any), NEXT_PUBLIC_API_URL(8000→8001), 루트 redirect
 - Phase 3 완료 기준 전체 충족
+
+### Pre-Phase 4: DocViewerPanel 개선 + 레이아웃 2-col 변경 (2026-03-11)
+- 생성/수정한 파일:
+  - frontend/src/components/panels/DocViewerPanel.tsx (전면 리라이트: 서류 템플릿 렌더링)
+  - frontend/src/components/panels/FormPanel.tsx (전면 리라이트: 인라인 가이드 통합)
+  - frontend/src/app/task/[taskId]/work/page.tsx (guideTexts prop 추가)
+  - frontend/src/types/task.ts (ReferenceDoc.doc_name 추가)
+  - backend/scripts/seed_phase3.py (9개 레이아웃 3-col→2-col 변경)
+  - backend/scripts/seed_pl_scenarios.py (CI ref 보강 + shipping_marks 가이드/답)
+  - backend/scripts/seed_bl_scenarios.py (CI ref 보강)
+  - backend/scripts/seed_si_scenarios.py (CI ref 보강)
+  - backend/scripts/seed_ship_notice_scenarios.py (BL·CI ref 보강)
+  - backend/data/tasks/trade_data_schema.json (pl.shipping_marks 추가)
+- 검증 결과: 통과 — next build 성공 (10라우트, tsc 타입체크 통과)
+- 변경 내용:
+  1. DocViewerPanel 서류 템플릿: 8개 doc_type별 서류 양식 레이아웃 (PI, CONTRACT, CI, PL, BL, BL_DRAFT, SI, CLP). section 유형 4종 (row, grid2, list, table). 미정의 doc_type은 FallbackView. 값 없는 필드는 "—" 표시
+  2. FormPanel 인라인 가이드: GuidePanel을 별도 패널에서 제거, FormPanel 내 필드 하단에 가이드 힌트 표시. ON/OFF 토글 유지. 현재 포커스 필드의 가이드만 표시
+  3. 레이아웃 2-col: CI_001(Doc50/Form50), PL_001(Doc50/Form50), HS_001(Tree50/Form50), EX_REQ_001(Form100), EX_DEC_001(Doc45/Form55). 모바일 탭에 GuidePanel 유지
+  4. shipping_marks 필드 추가: PL_001 task_fields에 추가, 가이드 3레벨, 정답키 추가
+  5. reference_docs 보강: CI ref를 16필드 완전체로 확장 (PL/BL/SI/SHIP_NOTICE). BL ref도 14필드로 확장. PI·CONTRACT 템플릿 신규 추가
+  6. 버그 수정: FormPanel select옵션 파싱({choices:[...]}→extractChoices()), ref 타입(HTMLDivElement→any 크로스 요소 대응)
+- 특이사항: Phase 3 검증에서 발견된 shipping_marks 누락 + 참조문서 비완전성 + 3-col 밀집 레이아웃 문제를 Phase 4 전에 해결. 실제 서류 형태 재현을 위한 기반 작업
+- 다음 Step에 영향: Phase 4 시나리오에서 PI/CONTRACT 템플릿 활용 가능

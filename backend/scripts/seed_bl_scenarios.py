@@ -112,6 +112,34 @@ _LARGE_BL_CORRECT = {
     "freight_terms": "Freight Prepaid", "date_of_issue": "2026-04-15",
 }
 
+# 완전한 CI 참조 데이터 (DocViewerPanel 서류 템플릿 대응)
+_NCS_CI_REF_DATA = {
+    "invoice_no": "CI-2026-018", "invoice_date": "2026-03-15",
+    "exporter_name": "Hansung Kitchenware Co., Ltd.",
+    "exporter_address": "27 Gasan Digital 1-ro, Geumcheon-gu, Seoul 08505, Korea",
+    "consignee_name": "VN Home Supplies Co., Ltd.",
+    "consignee_address": "789 Le Loi Street, District 1, Ho Chi Minh City, Vietnam",
+    "lc_no": "SC-2026-VN-018", "payment_terms": "T/T after shipment",
+    "incoterms": "FOB", "country_of_origin": "Republic of Korea",
+    "description": "Stainless Steel Frying Pan 28cm, Model HK-FP28, Non-stick Coating",
+    "hs_code": "7323.93.1000", "quantity": 2000,
+    "unit_price": 8.50, "total_amount": 17000.00, "currency": "USD",
+}
+
+_LARGE_CI_REF_DATA = {
+    "invoice_no": "CI-2026-042", "invoice_date": "2026-03-20",
+    "exporter_name": "KoreSemi Inc.",
+    "exporter_address": "150 Pangyo-ro, Bundang-gu, Seongnam-si, Gyeonggi-do 13494, Korea",
+    "consignee_name": "Shanghai Digital Technology Co., Ltd.",
+    "consignee_address": "Building 8, No.388 Zhangjiang Road, Pudong, Shanghai 201203, China",
+    "lc_no": "BOCHK/2026/LC/001589", "payment_terms": "L/C at sight",
+    "incoterms": "CIF", "country_of_origin": "Republic of Korea",
+    "description": "DDR5 SDRAM Module 16GB, Model KS-D5-16G-4800, RoHS Compliant",
+    "hs_code": "8542.32.1010", "quantity": 10000,
+    "unit_price": 45.00, "total_amount": 450000.00, "currency": "USD",
+}
+
+
 def _bl_draft_with_errors(correct, error_level):
     """정답 데이터에 연차별 오류를 삽입한 B/L Draft 생성."""
     draft = dict(correct)
@@ -142,10 +170,12 @@ def _bl_feedbacks(who):
     }
 
 BL_SCENARIOS = []
-for tier, correct, who in [("ncs", _NCS_BL_CORRECT, "김과장"), ("large_corp", _LARGE_BL_CORRECT, "이차장")]:
+for tier, correct, who, ci_ref in [
+    ("ncs", _NCS_BL_CORRECT, "김과장", _NCS_CI_REF_DATA),
+    ("large_corp", _LARGE_BL_CORRECT, "이차장", _LARGE_CI_REF_DATA),
+]:
     for career in ["staff", "senior", "manager"]:
         draft = _bl_draft_with_errors(correct, career)
-        diff = {1: 1, 3: 3, 5: 5}  # difficulty by career
         d = {"staff": 1, "senior": 3, "manager": 5}[career]
         tp = career == "manager"
         events = [{"trigger": "on_load", "type": "time_pressure", "text": "선사에서 Original B/L 발행 전 최종 확인을 요청했습니다. 오늘 중 회신해야 합니다.", "requires_response": False}] if tp else []
@@ -160,7 +190,7 @@ for tier, correct, who in [("ncs", _NCS_BL_CORRECT, "김과장"), ("large_corp",
             "task_specific_data": {"bl_draft": draft, "error_level": career},
             "reference_docs": [
                 {"doc_type": "BL_DRAFT", "doc_name": "B/L Draft", "data": draft},
-                {"doc_type": "CI", "doc_name": "Commercial Invoice", "data": {"exporter_name": correct["shipper"], "consignee_name": correct["consignee"], "description": correct["description"], "hs_code": correct["hs_code"], "quantity": correct["quantity"]}},
+                {"doc_type": "CI", "doc_name": "Commercial Invoice", "data": ci_ref},
             ],
             "answer_keys": correct, "events": events, "feedbacks": _bl_feedbacks(who),
         })

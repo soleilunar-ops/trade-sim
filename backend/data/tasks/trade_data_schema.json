@@ -44,7 +44,8 @@
         "total_packages":    {"type": "number",     "label": "Total Packages"},
         "net_weight_kg":     {"type": "number",     "label": "Net Weight (KG)"},
         "gross_weight_kg":   {"type": "number",     "label": "Gross Weight (KG)"},
-        "measurement_cbm":   {"type": "number",     "label": "Measurement (CBM)"}
+        "measurement_cbm":   {"type": "number",     "label": "Measurement (CBM)"},
+        "shipping_marks":    {"type": "text",       "label": "Shipping Marks (화인)"}
       }
     },
     "si": {
