@@ -32,17 +32,26 @@ _INITIAL_TRADE_DATA = _load_trade_data_schema()
 
 # task_id → trade_data 최상위 키 매핑 (CI_001 → "ci" 등)
 _TASK_KEY_MAP = {
+    # 수출 체인1: 영업·계약
+    "PI_001": "pi", "PI_002": "pi",
+    "CONTRACT_001": "contract",
+    # 수출 체인2: 서류·선적
     "CI_001": "ci", "CI_002": "ci", "CI_003": "ci",
     "PL_001": "pl", "PL_002": "pl",
     "SI_001": "si",
-    "BL_001": "bl", "BL_002": "bl",
-    "ED_001": "export_declaration", "ED_002": "export_declaration",
-    "CO_001": "co",
-    "LC_001": "lc", "LC_002": "lc",
-    "PI_001": "pi", "PI_002": "pi",
-    "CT_001": "contract",
     "CLP_001": "clp",
-    "ID_001": "import_declaration", "ID_002": "import_declaration",
+    "BL_001": "bl", "BL_002": "bl",
+    "SHIP_NOTICE_001": "ship_notice",
+    # 수출 체인3: 통관
+    "HS_001": "hs",
+    "EX_REQ_001": "ex_req",
+    "EX_DEC_001": "export_declaration",
+    # 수출 체인4: FTA
+    "CO_001": "co",
+    # 수출 체인5: 대금
+    "LC_001": "lc", "LC_002": "lc",
+    # 수입
+    "IM_DEC_001": "import_declaration",
 }
 
 

@@ -1,0 +1,96 @@
+{
+  "description": "B/L Draft에 삽입할 의도적 오류. ComparePanel에서 CI/PL과 대조하여 찾아야 함.",
+  "levels": {
+    "staff": {
+      "level": "사원급",
+      "error_count": 5,
+      "difficulty": "명확한 오류 — 눈에 바로 보임",
+      "errors": [
+        {
+          "field": "consignee",
+          "type": "typo",
+          "correct": "ABC Trading Co., Ltd.",
+          "wrong": "ABC Tradig Co., Ltd.",
+          "description": "Consignee 이름 오타 (Trading → Tradig)"
+        },
+        {
+          "field": "hs_code",
+          "type": "mismatch",
+          "correct": "8471.30.1000",
+          "wrong": "8471.30.2000",
+          "description": "HS코드 끝 4자리 불일치"
+        },
+        {
+          "field": "quantity",
+          "type": "number_mismatch",
+          "correct": 500,
+          "wrong": 520,
+          "description": "수량 불일치 (CI 500 vs B/L 520)"
+        },
+        {
+          "field": "port_of_loading",
+          "type": "wrong_value",
+          "correct": "Busan, Korea",
+          "wrong": "Incheon, Korea",
+          "description": "선적항 오류 (부산→인천)"
+        },
+        {
+          "field": "date_of_issue",
+          "type": "date_error",
+          "correct": "2026-03-15",
+          "wrong": "2026-03-20",
+          "description": "발행일 불일치 (5일 차이)"
+        }
+      ]
+    },
+    "senior": {
+      "level": "대리급",
+      "error_count": 3,
+      "difficulty": "중간 난이도 — 주의 깊게 봐야 발견",
+      "errors": [
+        {
+          "field": "consignee",
+          "type": "address_error",
+          "correct": "456 Main Street, 15F",
+          "wrong": "456 Main Street, 16F",
+          "description": "Consignee 주소 층수 오류 (15F→16F)"
+        },
+        {
+          "field": "gross_weight_kg",
+          "type": "rounding_error",
+          "correct": 1200.0,
+          "wrong": 1200.5,
+          "description": "총중량 소수점 차이 (0.5kg)"
+        },
+        {
+          "field": "description",
+          "type": "abbreviation",
+          "correct": "Laptop Computer (Model: ABC-1500)",
+          "wrong": "Laptop Comp. (Model: ABC-1500)",
+          "description": "품명 약어 사용 (Computer→Comp.)"
+        }
+      ]
+    },
+    "manager": {
+      "level": "과장급",
+      "error_count": 2,
+      "difficulty": "고난이도 — 실무 지식 필요",
+      "errors": [
+        {
+          "field": "freight_terms",
+          "type": "inconsistency",
+          "correct": "Freight Collect",
+          "wrong": "Freight Prepaid",
+          "description": "FOB 조건인데 Freight Prepaid (FOB는 Collect가 정상)"
+        },
+        {
+          "field": "vessel_name",
+          "type": "incomplete",
+          "correct": "EVER GIVEN V.001E",
+          "wrong": "EVER GIVEN",
+          "description": "선명에 Voyage No. 누락"
+        }
+      ]
+    }
+  }
+}

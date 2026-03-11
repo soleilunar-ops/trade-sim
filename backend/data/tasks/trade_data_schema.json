@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "top_level_keys": {
     "trade_id": {"type": "string", "description": "거래 고유 ID (예: EXP-001)"},
     "meta": {
@@ -8,12 +8,168 @@
     },
     "pi": {"type": "object", "description": "Proforma Invoice 데이터"},
     "contract": {"type": "object", "description": "수출계약 데이터"},
-    "ci": {"type": "object", "description": "Commercial Invoice 데이터"},
-    "pl": {"type": "object", "description": "Packing List 데이터"},
-    "si": {"type": "object", "description": "Shipping Instruction 데이터"},
-    "clp": {"type": "object", "description": "Container Load Plan 데이터"},
-    "bl": {"type": "object", "description": "Bill of Lading 데이터"},
-    "export_declaration": {"type": "object", "description": "수출신고서 데이터"},
+    "ci": {
+      "type": "object",
+      "description": "Commercial Invoice 데이터",
+      "fields": {
+        "invoice_no":        {"type": "string",     "label": "Invoice No."},
+        "invoice_date":      {"type": "date",       "label": "Invoice Date"},
+        "exporter_name":     {"type": "string",     "label": "Seller/Exporter"},
+        "exporter_address":  {"type": "text",       "label": "Exporter Address"},
+        "consignee_name":    {"type": "string",     "label": "Buyer/Consignee"},
+        "consignee_address": {"type": "text",       "label": "Consignee Address"},
+        "lc_no":             {"type": "string",     "label": "L/C or Contract No."},
+        "payment_terms":     {"type": "select",     "label": "Terms of Payment"},
+        "incoterms":         {"type": "select",     "label": "Incoterms"},
+        "country_of_origin": {"type": "string",     "label": "Country of Origin"},
+        "description":       {"type": "string",     "label": "Description of Goods"},
+        "hs_code":           {"type": "string",     "label": "HS Code (10자리)"},
+        "quantity":          {"type": "number",     "label": "Quantity"},
+        "unit_price":        {"type": "number",     "label": "Unit Price (USD)"},
+        "total_amount":      {"type": "calculated", "label": "Total Amount", "formula": "quantity * unit_price"}
+      }
+    },
+    "pl": {
+      "type": "object",
+      "description": "Packing List 데이터",
+      "fields": {
+        "pl_no":             {"type": "string",     "label": "P/L No."},
+        "pl_date":           {"type": "date",       "label": "Date"},
+        "exporter_name":     {"type": "string",     "label": "Seller/Exporter"},
+        "consignee_name":    {"type": "string",     "label": "Buyer/Consignee"},
+        "invoice_no":        {"type": "string",     "label": "Invoice No. (참조)"},
+        "description":       {"type": "string",     "label": "Description of Goods"},
+        "quantity":          {"type": "number",     "label": "Quantity"},
+        "package_type":      {"type": "select",     "label": "Packing Type"},
+        "total_packages":    {"type": "number",     "label": "Total Packages"},
+        "net_weight_kg":     {"type": "number",     "label": "Net Weight (KG)"},
+        "gross_weight_kg":   {"type": "number",     "label": "Gross Weight (KG)"},
+        "measurement_cbm":   {"type": "number",     "label": "Measurement (CBM)"}
+      }
+    },
+    "si": {
+      "type": "object",
+      "description": "Shipping Instruction 데이터",
+      "fields": {
+        "shipper_name":      {"type": "string",     "label": "Shipper"},
+        "shipper_address":   {"type": "text",       "label": "Shipper Address"},
+        "consignee_name":    {"type": "string",     "label": "Consignee"},
+        "consignee_address": {"type": "text",       "label": "Consignee Address"},
+        "notify_party":      {"type": "string",     "label": "Notify Party"},
+        "port_of_loading":   {"type": "string",     "label": "Port of Loading"},
+        "port_of_discharge": {"type": "string",     "label": "Port of Discharge"},
+        "vessel_name":       {"type": "string",     "label": "Vessel/Voyage"},
+        "sailing_date":      {"type": "date",       "label": "Sailing Date"},
+        "cargo_description": {"type": "string",     "label": "Cargo Description"},
+        "gross_weight_kg":   {"type": "number",     "label": "Gross Weight (KG)"},
+        "measurement_cbm":   {"type": "number",     "label": "Measurement (CBM)"},
+        "freight_terms":     {"type": "select",     "label": "Freight Terms"},
+        "special_instruction": {"type": "text",     "label": "Special Instruction"}
+      }
+    },
+    "clp": {
+      "type": "object",
+      "description": "Container Load Plan 데이터",
+      "fields": {
+        "container_no":      {"type": "string",     "label": "Container No."},
+        "container_type":    {"type": "select",     "label": "Container Type"},
+        "seal_no":           {"type": "string",     "label": "Seal No."},
+        "description":       {"type": "string",     "label": "Description of Goods"},
+        "quantity":          {"type": "number",     "label": "Quantity"},
+        "gross_weight_kg":   {"type": "number",     "label": "Gross Weight (KG)"},
+        "measurement_cbm":   {"type": "number",     "label": "Measurement (CBM)"},
+        "max_payload_kg":    {"type": "number",     "label": "Max Payload (KG)"},
+        "max_cbm":           {"type": "number",     "label": "Max Volume (CBM)"},
+        "loading_rate_weight": {"type": "calculated", "label": "적재율 (중량%)", "formula": "gross_weight_kg / max_payload_kg * 100"},
+        "loading_rate_volume": {"type": "calculated", "label": "적재율 (용적%)", "formula": "measurement_cbm / max_cbm * 100"}
+      }
+    },
+    "bl": {
+      "type": "object",
+      "description": "Bill of Lading 데이터",
+      "fields": {
+        "bl_no":             {"type": "string",     "label": "B/L No."},
+        "shipper":           {"type": "string",     "label": "Shipper"},
+        "consignee":         {"type": "string",     "label": "Consignee"},
+        "notify_party":      {"type": "string",     "label": "Notify Party"},
+        "vessel_name":       {"type": "string",     "label": "Ocean Vessel"},
+        "voyage_no":         {"type": "string",     "label": "Voyage No."},
+        "port_of_loading":   {"type": "string",     "label": "Port of Loading"},
+        "port_of_discharge": {"type": "string",     "label": "Port of Discharge"},
+        "description":       {"type": "string",     "label": "Description of Goods"},
+        "hs_code":           {"type": "string",     "label": "HS Code"},
+        "quantity":          {"type": "number",     "label": "Quantity"},
+        "gross_weight_kg":   {"type": "number",     "label": "Gross Weight (KG)"},
+        "measurement_cbm":   {"type": "number",     "label": "Measurement (CBM)"},
+        "freight_terms":     {"type": "select",     "label": "Freight (Prepaid/Collect)"},
+        "date_of_issue":     {"type": "date",       "label": "Date of Issue"}
+      }
+    },
+    "ship_notice": {
+      "type": "object",
+      "description": "선적통지 데이터",
+      "fields": {
+        "bl_no":             {"type": "string",     "label": "B/L No."},
+        "vessel_name":       {"type": "string",     "label": "Vessel"},
+        "sailing_date":      {"type": "date",       "label": "Sailing Date"},
+        "eta":               {"type": "date",       "label": "ETA"},
+        "description":       {"type": "string",     "label": "Goods Description"},
+        "quantity":          {"type": "number",     "label": "Quantity"},
+        "total_amount":      {"type": "number",     "label": "Invoice Amount"}
+      }
+    },
+    "hs": {
+      "type": "object",
+      "description": "HS코드 확인 데이터",
+      "fields": {
+        "product_name":      {"type": "string",     "label": "품명 (국문)"},
+        "product_name_en":   {"type": "string",     "label": "품명 (영문)"},
+        "material":          {"type": "string",     "label": "재질/성분"},
+        "usage":             {"type": "string",     "label": "용도"},
+        "hs_code_10":        {"type": "string",     "label": "HS코드 (10자리)"},
+        "tariff_rate":       {"type": "number",     "label": "관세율 (%)"},
+        "unit":              {"type": "string",     "label": "단위"}
+      }
+    },
+    "ex_req": {
+      "type": "object",
+      "description": "수출요건 확인 데이터",
+      "fields": {
+        "hs_code":           {"type": "string",     "label": "HS코드"},
+        "requirement_type":  {"type": "select",     "label": "요건 유형"},
+        "requirement_agency": {"type": "string",    "label": "관할 기관"},
+        "approval_status":   {"type": "select",     "label": "승인 상태"},
+        "strategic_goods":   {"type": "select",     "label": "전략물자 해당 여부"},
+        "approval_doc_no":   {"type": "string",     "label": "승인서 번호"}
+      }
+    },
+    "export_declaration": {
+      "type": "object",
+      "description": "수출신고서 데이터",
+      "fields": {
+        "declaration_no":      {"type": "string",     "label": "신고번호"},
+        "exporter_name":       {"type": "string",     "label": "수출자 상호"},
+        "exporter_customs_no": {"type": "string",     "label": "수출자 통관고유부호"},
+        "exporter_address":    {"type": "text",       "label": "수출자 주소"},
+        "consignee_name":      {"type": "string",     "label": "해외거래처 상호"},
+        "destination_country": {"type": "string",     "label": "목적국"},
+        "loading_port":        {"type": "string",     "label": "선(기)적항"},
+        "discharge_port":      {"type": "string",     "label": "양륙항"},
+        "hs_code":             {"type": "string",     "label": "HS부호 (10자리)"},
+        "item_name":           {"type": "string",     "label": "품명"},
+        "item_spec":           {"type": "string",     "label": "규격"},
+        "quantity":            {"type": "number",     "label": "수량"},
+        "unit":                {"type": "string",     "label": "단위"},
+        "unit_price_usd":      {"type": "number",     "label": "단가 (USD)"},
+        "total_fob_usd":       {"type": "number",     "label": "FOB 금액 (USD)"},
+        "exchange_rate":       {"type": "number",     "label": "환율"},
+        "total_fob_krw":       {"type": "calculated", "label": "FOB 금액 (KRW)", "formula": "Math.floor(total_fob_usd * exchange_rate)"},
+        "incoterms":           {"type": "select",     "label": "결제조건 (인코텀즈)"},
+        "payment_method":      {"type": "select",     "label": "결제방법"},
+        "gross_weight_kg":     {"type": "number",     "label": "총중량 (KG)"},
+        "packing_type":        {"type": "select",     "label": "포장종류"}
+      }
+    },
     "import_declaration": {"type": "object", "description": "수입신고서 데이터"},
     "co": {"type": "object", "description": "Certificate of Origin 데이터"},
     "lc": {"type": "object", "description": "Letter of Credit 데이터"}

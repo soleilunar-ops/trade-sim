@@ -8,9 +8,9 @@
 
 ## 현재 상태
 
-**현재 Phase**: Phase 2 완료
-**마지막 완료 Step**: Phase 2 - Step 2.28: Phase 2 통합 테스트 (Phase 2 완료)
-**다음 진행할 Step**: Phase 3 - Step 3.0 (데이터 수집)
+**현재 Phase**: Phase 3 진행 중
+**마지막 완료 Step**: Phase 3 - Step 3.0: 데이터 수집 + 사전 준비
+**다음 진행할 Step**: Phase 3 - Step 3.1 (T01 CI 작성 완전체)
 **마지막 업데이트**: 2026-03-11
 
 ---
@@ -79,8 +79,8 @@
 - [x] Step 2.27: 메인 페이지 (dashboard/flow/part/result)
 - [x] Step 2.28: Phase 2 통합 테스트 + Git 커밋
 
-### Phase 3: 수출 체인2+3 ⬜
-- [ ] Step 3.0: 데이터 수집
+### Phase 3: 수출 체인2+3 🔧
+- [x] Step 3.0: 데이터 수집 + 사전 준비
 - [ ] Step 3.1: T01 CI 작성 (완전체)
 - [ ] Step 3.2 ~ 3.10: T02~T09
 - [ ] Step 3.11 ~ 3.13: 체인 통합 테스트
@@ -133,6 +133,7 @@
 | 31 | Step 2.26: Scenario Validator (6항목 검증 스크립트) | 2 |
 | 32 | Step 2.27: 메인 페이지 (dashboard/flow/part/result) | 2 |
 | 33 | Step 2.28: Phase 2 통합 테스트 (Phase 2 완료) | 2 |
+| 34 | Step 3.0: 데이터 수집 + 사전 준비 (CI 15필드, 108필드, 11플로우, BL오류설계) | 3 |
 
 ---
 
@@ -316,3 +317,15 @@
   7. Validator: validate_scenario.py 실행 → 1개 시나리오 전체 통과
   8. 프론트엔드: next build 성공 (9라우트, 4.35kB max)
 - Phase 2 완료 상태: 백엔드 서비스 10개(ScenarioEngine, EvaluationEngine, FeedbackGenerator, GuideEngine, TradeDataManager, AIEvaluator, CacheManager + 라우터10개), 프론트엔드 패널 13개 + 페이지 9개
+
+### Step 3.0: 데이터 수집 + 사전 준비 (2026-03-11)
+- 생성/수정한 파일: backend/data/tasks/trade_data_schema.json (v1→v2, 수출 체인2+3 하위 필드 추가), backend/scripts/seed_phase3.py (신규 ~500줄), backend/data/scenarios/bl_error_design.json (신규), backend/app/services/trade_data_manager.py (_TASK_KEY_MAP 확장)
+- 검증 결과: 통과 — seed 스크립트 실행 OK (108필드, 11데이터플로우, 9레이아웃 생성), 시나리오 validator 통과, E2E 채점 테스트 통과 (정답=A/100, 오답=C/83.5)
+- 특이사항:
+  1. trade_data_schema.json v2.0: ci(15), pl(12), si(14), clp(11), bl(15), ship_notice(7), hs(7), ex_req(6), export_declaration(21) 하위 필드 확정
+  2. seed_phase3.py: CI_001 기존 6개 placeholder 필드 삭제 → 15개 실제 필드 교체, 나머지 8개 태스크 필드 신규 삽입
+  3. 11개 task_data_flows: PI→CI(reference), CI→PL(reference), CI→SI(reference), SI→CLP(reference), CI→BL(compare), PL→BL(compare), BL→SHIP_NOTICE(reference), CI→EX_DEC(auto_fill), HS→EX_DEC(auto_fill), PL→EX_DEC(reference), HS→EX_REQ(context)
+  4. BL 오류 설계 3단계: staff(5개 명백한 오류), senior(3개 중간), manager(2개 미묘한 오류)
+  5. CI_001 시나리오 answer_keys를 새 15개 필드에 맞춰 업데이트
+  6. _TASK_KEY_MAP에 수출 체인2+3+1+4+5 전체 task_id 매핑 추가
+- 다음 Step에 영향: 없음. Phase 3 이후 Step에서 이 데이터를 기반으로 시나리오 생성
