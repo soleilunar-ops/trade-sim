@@ -31,6 +31,7 @@ VALID_DOC_TYPES = {
     "PI", "CONTRACT", "PO", "LC", "CI", "PL", "BL", "SI",
     "CO", "INSURANCE", "PACKING_LIST", "INVOICE",
     "EXPORT_DECLARATION", "IMPORT_DECLARATION",
+    "BL_DRAFT", "HS",
 }
 
 

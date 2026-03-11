@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 3 진행 중
-**마지막 완료 Step**: Phase 3 - Step 3.1: T01 CI 작성 완전체
-**다음 진행할 Step**: Phase 3 - Step 3.2 (T02 PL 작성)
+**마지막 완료 Step**: Phase 3 - Step 3.10: T09 수출신고서 작성
+**다음 진행할 Step**: Phase 3 - Step 3.11 (체인 통합 테스트)
 **마지막 업데이트**: 2026-03-11
 
 ---
@@ -82,7 +82,15 @@
 ### Phase 3: 수출 체인2+3 🔧
 - [x] Step 3.0: 데이터 수집 + 사전 준비
 - [x] Step 3.1: T01 CI 작성 (완전체)
-- [ ] Step 3.2 ~ 3.10: T02~T09
+- [x] Step 3.2: 건너뜀 (Step 3.1에서 9종 전부 완료)
+- [x] Step 3.3: T02 PL 작성 (1시나리오, 36가이드, 5매핑)
+- [x] Step 3.4: T03 SI 작성 (4시나리오, 42가이드, 8매핑)
+- [x] Step 3.5: T04 CLP 작성 (2시나리오, 33가이드, 3매핑)
+- [x] Step 3.6: T05 BL 확인 (6시나리오, 45가이드, 8매핑)
+- [x] Step 3.7: T06 선적통지 작성 (1시나리오, 21가이드, 4매핑)
+- [x] Step 3.8: T07 HS코드 확인 (6시나리오, 21가이드, 0매핑)
+- [x] Step 3.9: T08 수출요건 확인 (2시나리오, 18가이드, 1매핑)
+- [x] Step 3.10: T09 수출신고서 작성 (9시나리오, 63가이드, 8매핑)
 - [ ] Step 3.11 ~ 3.13: 체인 통합 테스트
 
 ### Phase 4: 수출 체인1+4+5 + 이메일 ⬜
@@ -135,13 +143,14 @@
 | 33 | Step 2.28: Phase 2 통합 테스트 (Phase 2 완료) | 2 |
 | 34 | Step 3.0: 데이터 수집 + 사전 준비 (CI 15필드, 108필드, 11플로우, BL오류설계) | 3 |
 | 35 | Step 3.1: T01 CI 작성 완전체 (9시나리오, 45가이드, 11매핑) | 3 |
+| 36 | Step 3.3~3.10: T02~T09 시나리오 전체 (31시나리오, 279가이드, 37매핑) | 3 |
 
 ---
 
 ## 알려진 이슈 / 변경사항
 
 - 기존 tradeflow 프로젝트와 포트 충돌 → DB=5433, 백엔드=8001로 변경
-- (이후 발생하는 이슈를 여기에 기록)
+- EvaluationEngine: 빈 문자열 비교 버그 수정 (submitted="" && expected="" → score=100)
 
 ---
 
@@ -351,3 +360,28 @@
   5. 필드매핑: exporter→yellow, consignee→blue, terms→green, goods→orange 색상 구분
   6. 기존 CI_001 테스트 시나리오의 task_results FK 충돌 해결 (task_results 먼저 삭제)
 - 다음 Step에 영향: 없음. CI_001이 Phase 2 엔진의 첫 완전한 실적용 사례
+
+### Step 3.3~3.10: T02~T09 시나리오 전체 (2026-03-11)
+- 생성/수정한 파일:
+  - backend/scripts/seed_pl_scenarios.py (T02 PL, 1시나리오, 36가이드, 5매핑)
+  - backend/scripts/seed_si_scenarios.py (T03 SI, 4시나리오, 42가이드, 8매핑)
+  - backend/scripts/seed_clp_scenarios.py (T04 CLP, 2시나리오, 33가이드, 3매핑)
+  - backend/scripts/seed_bl_scenarios.py (T05 BL, 6시나리오, 45가이드, 8매핑)
+  - backend/scripts/seed_ship_notice_scenarios.py (T06 선적통지, 1시나리오, 21가이드, 4매핑)
+  - backend/scripts/seed_hs_scenarios.py (T07 HS, 6시나리오, 21가이드, 0매핑)
+  - backend/scripts/seed_ex_req_scenarios.py (T08 수출요건, 2시나리오, 18가이드, 1매핑)
+  - backend/scripts/seed_ex_dec_scenarios.py (T09 수출신고서, 9시나리오, 63가이드, 8매핑)
+  - backend/scripts/validate_scenario.py (BL_DRAFT, HS 문서 타입 추가)
+  - backend/app/services/evaluation_engine.py (빈 문자열 비교 버그 수정)
+- 검증 결과: 통과
+  1. Validator: 40개 시나리오 전체 통과 (오류 0, 경고 0)
+  2. E2E: 8개 태스크 전체 통과 (정답=A/100, 오답=D, 누락=D)
+  3. next build: 9개 라우트 성공
+- 총계: 31 시나리오 + 279 가이드텍스트 + 37 필드매핑 (CI 포함 시 40시나리오, 324가이드, 48매핑)
+- 특이사항:
+  1. EvaluationEngine 버그 수정: submitted="" && expected="" 시 score=100 (기존 0)
+  2. BL 오류 설계: career별 3단계 오류 삽입 (staff=5개, senior=3개, manager=2개)
+  3. HS_001: TreePanel 기반, field_mapping 없음 (자체 조사)
+  4. EX_DEC_001: 21필드 최다, 3Tier×3Career=9시나리오, CalcPanel(exchange) 연동
+  5. BL_DRAFT/HS를 validate_scenario.py VALID_DOC_TYPES에 추가
+- 다음 Step에 영향: 없음. Step 3.11~3.13 체인 통합 테스트 진행 예정

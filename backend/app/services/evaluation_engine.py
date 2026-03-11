@@ -335,7 +335,9 @@ class EvaluationEngine:
             submitted_str = str(submitted).strip() if submitted is not None else ""
             expected_str = str(expected).strip() if expected is not None else ""
 
-            if submitted_str == "":
+            if submitted_str == "" and expected_str == "":
+                score = 100
+            elif submitted_str == "":
                 score = 0
             elif "hs_code" in field_key:
                 rules = SCORING_RULES.get("hs_code", _DEFAULT_FIELD_RULES["hs_code"])
