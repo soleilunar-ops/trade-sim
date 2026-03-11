@@ -151,6 +151,8 @@
 
 - 기존 tradeflow 프로젝트와 포트 충돌 → DB=5433, 백엔드=8001로 변경
 - EvaluationEngine: 빈 문자열 비교 버그 수정 (submitted="" && expected="" → score=100)
+- docker-compose.yml: NEXT_PUBLIC_API_URL 수정 (8000→8001, 브라우저에서 호스트 매핑 포트 사용)
+- ScenarioPublic 스키마: JSONB 필드 타입 수정 (dict→Any, list[dict] 데이터 직렬화 오류 해결)
 
 ---
 

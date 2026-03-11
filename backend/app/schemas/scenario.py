@@ -18,10 +18,10 @@ class ScenarioPublic(BaseModel):
     time_pressure: bool
     difficulty: int
     version: str
-    task_specific_data: Optional[dict[str, Any]] = None
-    reference_docs: Optional[dict[str, Any]] = None
-    events: Optional[dict[str, Any]] = None
-    feedbacks: Optional[dict[str, Any]] = None
+    task_specific_data: Optional[Any] = None
+    reference_docs: Optional[Any] = None
+    events: Optional[Any] = None
+    feedbacks: Optional[Any] = None
     created_at: datetime
 
     model_config = {"from_attributes": True}
