@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 4 진행 중
-**마지막 완료 Step**: Step 4.11: T20 관세환급 (DRAWBACK_001)
-**다음 진행할 Step**: Step 4.12: T21 무역 영문이메일
+**마지막 완료 Step**: Step 4.12: T21 무역 영문이메일 (EMAIL_001)
+**다음 진행할 Step**: Step 4.13~4.16: 체인 통합 테스트
 **마지막 업데이트**: 2026-03-11
 
 ---
@@ -108,7 +108,7 @@
 - [x] Step 4.9: T18 서류세트 구성
 - [x] Step 4.10: T19 대금수령/은행네고
 - [x] Step 4.11: T20 관세환급
-- [ ] Step 4.12: T21 무역 영문이메일 (20상황)
+- [x] Step 4.12: T21 무역 영문이메일 (20상황)
 - [ ] Step 4.13~4.16: 체인 통합 테스트
 
 ### Phase 5: 수입 + 공통 ⬜
@@ -168,6 +168,7 @@
 | 43 | Step 4.3: T12 PI 작성+네고 — 9시나리오, 42가이드, ChatPanel 네고 트리 | 4 |
 | 44 | Step 4.4~4.5: T13 수출계약+T14 오더관리 — 15시나리오, 75가이드, 8매핑 | 4 |
 | 45 | Step 4.6~4.11: T15~T20 일괄 — 39시나리오, 186가이드, PSR/OC/CO/DOC_SET/PAYMENT/DRAWBACK | 4 |
+| 46 | Step 4.12: T21 무역 영문이메일 — 20시나리오(sub_task), 15가이드, AI 루브릭 연동 | 4 |
 
 ---
 
@@ -558,3 +559,15 @@
   9. DRAWBACK_001: 3시나리오, CalcPanel 환급액 계산
   10. 경고 2건: DOC_SET/PAYMENT 시나리오 간 task_specific_data 키 차이 (대기업에만 advising_bank/lc_no 존재) — 정상 차이
 - 다음 Step에 영향: Step 4.12 EMAIL_001만 남음
+
+### Step 4.12: T21 무역 영문이메일 (2026-03-11)
+- 생성/수정한 파일: backend/scripts/seed_email_scenarios.py (신규 ~500줄)
+- 검증 결과: 통과 — 114/114 시나리오 0오류 2경고, E2E correct=A/100 wrong=D/40
+- 특이사항:
+  1. 20개 시나리오: EMAIL_SUB_01~20 (DB sub_tasks FK 연결)
+  2. 20개 상황: 콜드이메일, 가격회신, PI발송, 가격협상, PO확인, 지연통보, 서류전달, 결제독촉, 클레임접수, 클레임해결, 부킹요청, B/L수정, 전시회후속, 신제품소개, 배송확인, L/C수정, 원산지증명요청, 디머리지연장, 중단통보, 감사
+  3. 15 가이드텍스트 (5필드 × 3레벨)
+  4. AI 루브릭 기반 채점 (grammar 30%, terminology 30%, tone 20%, completeness 20%)
+  5. sub_task_id FK 제약: 커스텀 ID 불가, 기존 EMAIL_SUB_01~20 사용
+  6. 경고 2건: DOC_SET/PAYMENT task_specific_data 키 차이 (이전과 동일)
+- 다음 Step에 영향: 없음. Phase 4 시나리오 전체 완료
