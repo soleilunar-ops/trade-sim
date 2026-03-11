@@ -8,9 +8,9 @@
 
 ## 현재 상태
 
-**현재 Phase**: Phase 2 진행 중
-**마지막 완료 Step**: Phase 2 - Step 2.27: 메인 페이지
-**다음 진행할 Step**: Phase 2 - Step 2.28 (통합 테스트)
+**현재 Phase**: Phase 2 완료
+**마지막 완료 Step**: Phase 2 - Step 2.28: Phase 2 통합 테스트 (Phase 2 완료)
+**다음 진행할 Step**: Phase 3 - Step 3.0 (데이터 수집)
 **마지막 업데이트**: 2026-03-11
 
 ---
@@ -48,7 +48,7 @@
 - [x] Step 1.8: 프론트엔드 기초
 - [x] Step 1.9: Phase 1 통합 테스트 + Git 커밋
 
-### Phase 2: 핵심 엔진 🔧
+### Phase 2: 핵심 엔진 ✅
 - [x] Step 2.1: Pydantic 스키마 21개 (task/scenario/session/submit/chain) — ScenarioPublic 보안 검증 완료
 - [x] Step 2.2: 태스크/체인 조회 API (tasks 5개 + chains 4개 엔드포인트)
 - [x] Step 2.3: 시나리오 조회 API (4개 엔드포인트, ScenarioPublic 보안 검증 완료)
@@ -77,7 +77,7 @@
 - [x] Step 2.25: CacheManager + 외부 API (환율/HS코드/FTA PSR 캐싱)
 - [x] Step 2.26: Scenario Validator 스크립트 (6항목 검증)
 - [x] Step 2.27: 메인 페이지 (dashboard/flow/part/result)
-- [ ] Step 2.28: Phase 2 통합 테스트 + Git 커밋
+- [x] Step 2.28: Phase 2 통합 테스트 + Git 커밋
 
 ### Phase 3: 수출 체인2+3 ⬜
 - [ ] Step 3.0: 데이터 수집
@@ -132,6 +132,7 @@
 | 30 | Step 2.25: CacheManager + 외부 API (환율/HS코드/FTA PSR) | 2 |
 | 31 | Step 2.26: Scenario Validator (6항목 검증 스크립트) | 2 |
 | 32 | Step 2.27: 메인 페이지 (dashboard/flow/part/result) | 2 |
+| 33 | Step 2.28: Phase 2 통합 테스트 (Phase 2 완료) | 2 |
 
 ---
 
@@ -303,3 +304,15 @@
 - 생성/수정한 파일: frontend/src/app/dashboard/page.tsx (개선), frontend/src/app/flow/export/page.tsx (신규), frontend/src/app/flow/import/page.tsx (신규), frontend/src/app/part/[partId]/page.tsx (신규), frontend/src/app/task/[taskId]/result/page.tsx (신규), frontend/src/lib/api.ts (getTasks, getChains, getChainTasks, getTaskResult 추가)
 - 검증 결과: 통과 — next build 성공 (9라우트 전체 등록)
 - 특이사항: dashboard 개선 (프로필+진행률+등급분포+최근현황+수출/수입 네비). flow/export·import는 체인 탭→태스크 목록. part/[partId]는 파트별 필터. result는 등급카드+채점요약+피드백+AI폴링(3→5→10초). sessionStorage로 제출결과 전달
+
+### Step 2.28: Phase 2 통합 테스트 (2026-03-11)
+- 검증 항목 8개 전체 통과:
+  1. 시나리오 로딩: ScenarioEngine.load_by_id OK (CI_001/테스트, answer_keys dict 5개)
+  2. 채점 파이프라인: auto_validate→rule_evaluate→calc_grade→feedback 전체 정상 (정답=A/100점, 오답=D/0점)
+  3. 세션: TradeDataManager 코드 경로 정상 (세션 미존재 시 SKIP — Phase 3에서 실데이터 테스트)
+  4. 가이드 레벨: GuideEngine.get_levels + update_levels 정상
+  5. 보안: ScenarioPublic에 answer_keys 미포함 확인, submit 응답에 answer_keys/expected 미포함 확인
+  6. 채점 규칙: scoring_rules.json (field_types+weight_rules), grade_rules.json (grades+override_rules+feedback_mapping) 존재 및 정합
+  7. Validator: validate_scenario.py 실행 → 1개 시나리오 전체 통과
+  8. 프론트엔드: next build 성공 (9라우트, 4.35kB max)
+- Phase 2 완료 상태: 백엔드 서비스 10개(ScenarioEngine, EvaluationEngine, FeedbackGenerator, GuideEngine, TradeDataManager, AIEvaluator, CacheManager + 라우터10개), 프론트엔드 패널 13개 + 페이지 9개
