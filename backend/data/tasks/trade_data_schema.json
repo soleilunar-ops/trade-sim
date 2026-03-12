@@ -216,7 +216,52 @@
         "packing_type":        {"type": "select",     "label": "포장종류"}
       }
     },
-    "import_declaration": {"type": "object", "description": "수입신고서 데이터"},
+    "import_declaration": {
+      "type": "object",
+      "description": "수입신고서 데이터",
+      "fields": {
+        "declaration_no":          {"type": "string",     "label": "신고번호"},
+        "declaration_date":        {"type": "date",       "label": "신고일"},
+        "customs_office":          {"type": "string",     "label": "세관·과"},
+        "declaration_type":        {"type": "select",     "label": "신고구분"},
+        "transaction_type":        {"type": "select",     "label": "거래구분"},
+        "importer_name":           {"type": "string",     "label": "납세의무자 상호"},
+        "importer_customs_no":     {"type": "string",     "label": "통관고유부호"},
+        "importer_business_no":    {"type": "string",     "label": "사업자등록번호"},
+        "importer_address":        {"type": "text",       "label": "수입자 주소"},
+        "overseas_supplier":       {"type": "string",     "label": "해외거래처 상호"},
+        "overseas_supplier_country": {"type": "string",   "label": "해외거래처 국가"},
+        "origin_country":          {"type": "string",     "label": "원산지국"},
+        "loading_country":         {"type": "string",     "label": "적출국"},
+        "hs_code":                 {"type": "string",     "label": "세번부호(HSK 10단위)"},
+        "item_name":               {"type": "string",     "label": "품명"},
+        "trade_name":              {"type": "string",     "label": "거래품명"},
+        "quantity":                {"type": "number",     "label": "수량"},
+        "quantity_unit":           {"type": "string",     "label": "수량단위"},
+        "unit_price":              {"type": "number",     "label": "단가"},
+        "amount":                  {"type": "number",     "label": "금액"},
+        "net_weight_kg":           {"type": "number",     "label": "순중량(KG)"},
+        "bl_no":                   {"type": "string",     "label": "B/L(AWB)번호"},
+        "arrival_date":            {"type": "date",       "label": "입항일"},
+        "transport_mode":          {"type": "select",     "label": "운송형태"},
+        "arrival_port":            {"type": "string",     "label": "국내도착항"},
+        "incoterms":               {"type": "select",     "label": "인도조건"},
+        "settlement_currency":     {"type": "string",     "label": "결제통화"},
+        "settlement_amount":       {"type": "number",     "label": "결제금액"},
+        "settlement_method":       {"type": "select",     "label": "결제방법"},
+        "exchange_rate":           {"type": "number",     "label": "환율"},
+        "freight_krw":             {"type": "number",     "label": "운임(원화)"},
+        "insurance_krw":           {"type": "number",     "label": "보험료(원화)"},
+        "customs_value_krw":       {"type": "calculated", "label": "과세가격(원화)", "formula": "customs_value_usd * exchange_rate"},
+        "duty_rate":               {"type": "number",     "label": "관세율(%)"},
+        "duty_amount":             {"type": "calculated", "label": "관세액", "formula": "floor(customs_value_krw * duty_rate / 100, -1)"},
+        "vat_amount":              {"type": "calculated", "label": "부가세액", "formula": "floor((customs_value_krw + duty_amount) * 0.10, -1)"},
+        "total_tax":               {"type": "calculated", "label": "총납부세액", "formula": "duty_amount + vat_amount"},
+        "origin_cert_yn":          {"type": "select",     "label": "원산지증명서 유무"},
+        "fta_agreement":           {"type": "select",     "label": "FTA 협정"},
+        "fta_duty_rate":           {"type": "number",     "label": "FTA 관세율(%)"}
+      }
+    },
     "co": {
       "type": "object",
       "description": "Certificate of Origin 데이터",
@@ -363,6 +408,387 @@
         "drawback_amount":   {"type": "calculated", "label": "환급액", "formula": "export_amount_krw * drawback_rate / 100"},
         "application_date":  {"type": "date",       "label": "신청일"},
         "status":            {"type": "select",     "label": "상태"}
+      }
+    },
+    "import_contract": {
+      "type": "object",
+      "description": "수입계약 데이터",
+      "fields": {
+        "contract_no":          {"type": "string",     "label": "Contract No."},
+        "contract_date":        {"type": "date",       "label": "계약일"},
+        "seller_name":          {"type": "string",     "label": "Seller"},
+        "seller_country":       {"type": "string",     "label": "Seller 국가"},
+        "product_name":         {"type": "string",     "label": "품명"},
+        "hs_code":              {"type": "string",     "label": "HS Code"},
+        "quantity":             {"type": "number",     "label": "수량"},
+        "unit":                 {"type": "string",     "label": "단위"},
+        "unit_price":           {"type": "number",     "label": "단가"},
+        "total_amount":         {"type": "calculated", "label": "총금액", "formula": "quantity * unit_price"},
+        "payment_terms":        {"type": "select",     "label": "결제조건"},
+        "incoterms":            {"type": "select",     "label": "인코텀즈"},
+        "currency":             {"type": "string",     "label": "통화"},
+        "port_of_loading":      {"type": "string",     "label": "선적항"},
+        "port_of_discharge":    {"type": "string",     "label": "양륙항"},
+        "latest_shipment_date": {"type": "date",       "label": "최종선적일"}
+      }
+    },
+    "purchase_cert": {
+      "type": "object",
+      "description": "구매확인서 데이터",
+      "fields": {
+        "cert_no":           {"type": "string",  "label": "확인서 번호"},
+        "issue_date":        {"type": "date",    "label": "발급일"},
+        "exporter_name":     {"type": "string",  "label": "수출자명"},
+        "supplier_name":     {"type": "string",  "label": "공급자명"},
+        "product_name":      {"type": "string",  "label": "품명"},
+        "quantity":          {"type": "number",  "label": "수량"},
+        "amount":            {"type": "number",  "label": "금액"},
+        "local_lc_no":       {"type": "string",  "label": "내국신용장 번호"},
+        "zero_rate_basis":   {"type": "string",  "label": "영세율 근거"},
+        "validity_date":     {"type": "date",    "label": "유효기간"}
+      }
+    },
+    "import_req": {
+      "type": "object",
+      "description": "수입요건 확인 데이터",
+      "fields": {
+        "hs_code":              {"type": "string",  "label": "HS코드"},
+        "product_name":         {"type": "string",  "label": "품명"},
+        "industry_type":        {"type": "select",  "label": "산업 분류"},
+        "requirement_agency":   {"type": "string",  "label": "관할 기관"},
+        "requirement_type":     {"type": "string",  "label": "요건 유형"},
+        "approval_status":      {"type": "select",  "label": "승인 상태"},
+        "approval_doc_no":      {"type": "string",  "label": "승인서 번호"},
+        "expiry_date":          {"type": "date",    "label": "유효기한"},
+        "labeling_required":    {"type": "select",  "label": "표시사항 필요 여부"},
+        "msds_required":        {"type": "select",  "label": "MSDS 필요 여부"},
+        "kc_cert_required":     {"type": "select",  "label": "KC인증 필요 여부"},
+        "quarantine_required":  {"type": "select",  "label": "검역 필요 여부"}
+      }
+    },
+    "bonded": {
+      "type": "object",
+      "description": "보세화물 관리 데이터",
+      "fields": {
+        "storage_location":    {"type": "string",     "label": "장치장소"},
+        "storage_type":        {"type": "select",     "label": "장치 유형"},
+        "arrival_date":        {"type": "date",       "label": "반입일"},
+        "storage_period":      {"type": "calculated", "label": "장치기간(일)", "formula": "today - arrival_date"},
+        "storage_deadline":    {"type": "date",       "label": "장치기한"},
+        "overcharge_status":   {"type": "select",     "label": "체화 상태"},
+        "release_applied":     {"type": "select",     "label": "반출신청 여부"},
+        "bonded_transport_no": {"type": "string",     "label": "보세운송 번호"}
+      }
+    },
+    "cargo_tracking": {
+      "type": "object",
+      "description": "화물 추적 데이터",
+      "fields": {
+        "bl_no":               {"type": "string",  "label": "B/L No."},
+        "vessel_name":         {"type": "string",  "label": "선박명"},
+        "etd":                 {"type": "date",    "label": "ETD (출항예정일)"},
+        "eta":                 {"type": "date",    "label": "ETA (도착예정일)"},
+        "current_status":      {"type": "select",  "label": "현재 상태"},
+        "delay_reason":        {"type": "string",  "label": "지연 사유"},
+        "delay_days":          {"type": "number",  "label": "지연 일수"},
+        "cargo_condition":     {"type": "string",  "label": "화물 상태"},
+        "action_taken":        {"type": "text",    "label": "조치 내역"},
+        "email_to_forwarder":  {"type": "text",    "label": "포워더 이메일"}
+      }
+    },
+    "do_exchange": {
+      "type": "object",
+      "description": "D/O 교환 데이터",
+      "fields": {
+        "bl_no":                  {"type": "string",     "label": "B/L No."},
+        "shipping_line":          {"type": "string",     "label": "선사명"},
+        "do_fee":                 {"type": "number",     "label": "D/O 비용"},
+        "thc":                    {"type": "number",     "label": "THC"},
+        "wharfage":               {"type": "number",     "label": "Wharfage"},
+        "doc_fee":                {"type": "number",     "label": "서류비"},
+        "total_charges":          {"type": "calculated", "label": "총 비용", "formula": "do_fee + thc + wharfage + doc_fee"},
+        "inland_transport_type":  {"type": "select",     "label": "내륙운송 수단"},
+        "destination":            {"type": "string",     "label": "목적지"},
+        "transport_cost":         {"type": "number",     "label": "운송비"},
+        "delivery_date":          {"type": "date",       "label": "배송 예정일"},
+        "remarks":                {"type": "text",       "label": "비고"}
+      }
+    },
+    "demurrage": {
+      "type": "object",
+      "description": "Demurrage 관리 데이터",
+      "fields": {
+        "container_no":      {"type": "string",     "label": "컨테이너 번호"},
+        "free_time_days":    {"type": "number",     "label": "Free Time (일)"},
+        "arrival_date":      {"type": "date",       "label": "도착일"},
+        "pickup_date":       {"type": "date",       "label": "반출일"},
+        "actual_days":       {"type": "calculated", "label": "실사용 일수", "formula": "pickup_date - arrival_date"},
+        "over_days":         {"type": "calculated", "label": "초과 일수", "formula": "max(actual_days - free_time_days, 0)"},
+        "demurrage_amount":  {"type": "calculated", "label": "Demurrage 금액", "formula": "over_days * daily_rate"},
+        "email_to_carrier":  {"type": "text",       "label": "선사 이메일"}
+      }
+    },
+    "inspection": {
+      "type": "object",
+      "description": "화물 검수/보험청구 데이터",
+      "fields": {
+        "bl_no":              {"type": "string",     "label": "B/L No."},
+        "container_no":       {"type": "string",     "label": "컨테이너 번호"},
+        "inspection_date":    {"type": "date",       "label": "검수일"},
+        "damage_type":        {"type": "select",     "label": "손상 유형"},
+        "damage_description": {"type": "text",       "label": "손상 상세"},
+        "damage_quantity":    {"type": "number",     "label": "손상 수량"},
+        "damage_amount":      {"type": "number",     "label": "손상 금액"},
+        "insurance_policy_no": {"type": "string",    "label": "보험증권 번호"},
+        "icc_clause":         {"type": "select",     "label": "ICC 약관"},
+        "insured_amount":     {"type": "number",     "label": "보험가액"},
+        "claim_amount":       {"type": "calculated", "label": "보험청구 금액", "formula": "damage_amount"},
+        "claim_date":         {"type": "date",       "label": "청구일"},
+        "surveyor_name":      {"type": "string",     "label": "검정인"},
+        "survey_report_no":   {"type": "string",     "label": "검정보고서 번호"},
+        "action_required":    {"type": "text",       "label": "조치 사항"}
+      }
+    },
+    "import_accounting": {
+      "type": "object",
+      "description": "수입 회계처리 데이터",
+      "fields": {
+        "journal_date":      {"type": "date",       "label": "전표일"},
+        "account_debit":     {"type": "select",     "label": "차변 계정"},
+        "account_credit":    {"type": "select",     "label": "대변 계정"},
+        "amount_krw":        {"type": "number",     "label": "금액(원화)"},
+        "description":       {"type": "string",     "label": "적요"},
+        "reference_no":      {"type": "string",     "label": "참조번호"},
+        "purchase_price":    {"type": "number",     "label": "매입가"},
+        "customs_duty":      {"type": "number",     "label": "관세"},
+        "vat_amount":        {"type": "number",     "label": "부가세"},
+        "freight_cost":      {"type": "number",     "label": "운임"},
+        "insurance_cost":    {"type": "number",     "label": "보험료"},
+        "total_landed_cost": {"type": "calculated", "label": "총 도착원가", "formula": "purchase_price + customs_duty + freight_cost + insurance_cost"}
+      }
+    },
+    "import_cost": {
+      "type": "object",
+      "description": "수입원가 분석 데이터",
+      "fields": {
+        "product_name":        {"type": "string",     "label": "품명"},
+        "purchase_price_usd":  {"type": "number",     "label": "매입단가(USD)"},
+        "exchange_rate":       {"type": "number",     "label": "환율"},
+        "purchase_price_krw":  {"type": "calculated", "label": "매입단가(KRW)", "formula": "purchase_price_usd * exchange_rate"},
+        "duty_amount":         {"type": "number",     "label": "관세"},
+        "logistics_cost":      {"type": "number",     "label": "물류비"},
+        "insurance_cost":      {"type": "number",     "label": "보험료"},
+        "other_costs":         {"type": "number",     "label": "기타비용"},
+        "total_cost":          {"type": "calculated", "label": "총원가", "formula": "purchase_price_krw + duty_amount + logistics_cost + insurance_cost + other_costs"},
+        "cost_per_unit":       {"type": "calculated", "label": "단위당 원가", "formula": "total_cost / quantity"}
+      }
+    },
+    "fx_exposure": {
+      "type": "object",
+      "description": "환노출 분석 데이터",
+      "fields": {
+        "exposure_currency":       {"type": "select",     "label": "노출 통화"},
+        "exposure_amount":         {"type": "number",     "label": "노출 금액"},
+        "current_rate":            {"type": "number",     "label": "현재 환율"},
+        "budget_rate":             {"type": "number",     "label": "예산 환율"},
+        "rate_change_scenario":    {"type": "select",     "label": "환율 변동 시나리오"},
+        "exposure_gain_loss":      {"type": "calculated", "label": "환차손익", "formula": "(current_rate - budget_rate) * exposure_amount"},
+        "hedging_ratio":           {"type": "number",     "label": "헤지 비율(%)"},
+        "hedged_amount":           {"type": "calculated", "label": "헤지 금액", "formula": "exposure_amount * hedging_ratio / 100"},
+        "unhedged_amount":         {"type": "calculated", "label": "미헤지 금액", "formula": "exposure_amount - hedged_amount"},
+        "risk_assessment":         {"type": "text",       "label": "위험 평가"},
+        "recommendation":          {"type": "text",       "label": "권고사항"}
+      }
+    },
+    "fx_hedge": {
+      "type": "object",
+      "description": "선물환 헤지 데이터",
+      "fields": {
+        "hedge_type":            {"type": "select",     "label": "헤지 유형"},
+        "contract_amount":       {"type": "number",     "label": "계약 금액"},
+        "spot_rate":             {"type": "number",     "label": "현물 환율"},
+        "forward_rate":          {"type": "number",     "label": "선물 환율"},
+        "swap_point":            {"type": "number",     "label": "스왑 포인트"},
+        "maturity_date":         {"type": "date",       "label": "만기일"},
+        "settlement_amount_krw": {"type": "calculated", "label": "정산금액(KRW)", "formula": "contract_amount * forward_rate"},
+        "hedge_cost":            {"type": "calculated", "label": "헤지 비용", "formula": "contract_amount * (forward_rate - spot_rate)"},
+        "bank_name":             {"type": "string",     "label": "거래은행"},
+        "remarks":               {"type": "text",       "label": "비고"}
+      }
+    },
+    "fx_report": {
+      "type": "object",
+      "description": "외국환거래 신고 데이터",
+      "fields": {
+        "report_type":          {"type": "select",  "label": "신고 유형"},
+        "transaction_type":     {"type": "select",  "label": "거래 유형"},
+        "counterparty_name":    {"type": "string",  "label": "거래 상대방"},
+        "counterparty_country": {"type": "string",  "label": "상대국"},
+        "amount":               {"type": "number",  "label": "금액"},
+        "currency":             {"type": "string",  "label": "통화"},
+        "transaction_date":     {"type": "date",    "label": "거래일"},
+        "purpose_code":         {"type": "string",  "label": "거래목적 코드"},
+        "bank_name":            {"type": "string",  "label": "거래은행"},
+        "report_deadline":      {"type": "date",    "label": "신고 기한"}
+      }
+    },
+    "claim": {
+      "type": "object",
+      "description": "클레임 대응 데이터",
+      "fields": {
+        "claim_type":        {"type": "select",  "label": "클레임 유형"},
+        "claim_role":        {"type": "select",  "label": "클레임 역할"},
+        "claim_date":        {"type": "date",    "label": "클레임 일자"},
+        "product_name":      {"type": "string",  "label": "품명"},
+        "order_no":          {"type": "string",  "label": "오더 번호"},
+        "claim_description": {"type": "text",    "label": "클레임 내용"},
+        "claimed_amount":    {"type": "number",  "label": "청구 금액"},
+        "evidence_docs":     {"type": "text",    "label": "증빙 서류"},
+        "damage_photos":     {"type": "text",    "label": "손상 사진"},
+        "response_type":     {"type": "select",  "label": "대응 유형"},
+        "response_amount":   {"type": "number",  "label": "대응 금액"},
+        "response_deadline": {"type": "date",    "label": "대응 기한"},
+        "internal_report":   {"type": "text",    "label": "내부 보고서"},
+        "external_email":    {"type": "text",    "label": "외부 이메일"}
+      }
+    },
+    "origin_verify": {
+      "type": "object",
+      "description": "원산지 검증 대응 데이터",
+      "fields": {
+        "verification_type":  {"type": "select",  "label": "검증 유형"},
+        "requesting_country": {"type": "string",  "label": "요청국"},
+        "fta_agreement":      {"type": "string",  "label": "FTA 협정"},
+        "hs_code":            {"type": "string",  "label": "HS Code"},
+        "product_name":       {"type": "string",  "label": "품명"},
+        "origin_criteria":    {"type": "string",  "label": "원산지 기준"},
+        "rvc_value":          {"type": "number",  "label": "RVC 값(%)"},
+        "ctc_satisfied":      {"type": "select",  "label": "CTC 충족 여부"},
+        "bom_available":      {"type": "select",  "label": "BOM 보유 여부"},
+        "response_deadline":  {"type": "date",    "label": "회신 기한"},
+        "explanation_letter": {"type": "text",    "label": "소명서"},
+        "supporting_docs":    {"type": "text",    "label": "증빙 서류"}
+      }
+    },
+    "exhibition": {
+      "type": "object",
+      "description": "전시회 후속 업무 데이터",
+      "fields": {
+        "company_name":     {"type": "string",  "label": "회사명"},
+        "contact_name":     {"type": "string",  "label": "담당자명"},
+        "position":         {"type": "string",  "label": "직책"},
+        "email":            {"type": "string",  "label": "이메일"},
+        "phone":            {"type": "string",  "label": "전화번호"},
+        "country":          {"type": "string",  "label": "국가"},
+        "product_interest": {"type": "string",  "label": "관심 품목"},
+        "meeting_note":     {"type": "text",    "label": "미팅 메모"},
+        "prospect_grade":   {"type": "select",  "label": "유망 등급"},
+        "email_subject":    {"type": "string",  "label": "이메일 제목"},
+        "email_body":       {"type": "text",    "label": "이메일 본문"},
+        "follow_up_date":   {"type": "date",    "label": "팔로업 일자"},
+        "exhibition_name":  {"type": "string",  "label": "전시회명"},
+        "total_contacts":   {"type": "number",  "label": "총 접촉 건수"},
+        "action_plan":      {"type": "text",    "label": "액션 플랜"}
+      }
+    },
+    "performance": {
+      "type": "object",
+      "description": "실적분석/보고 데이터",
+      "fields": {
+        "report_title":               {"type": "string",  "label": "보고서 제목"},
+        "period":                     {"type": "string",  "label": "분석 기간"},
+        "total_export":               {"type": "number",  "label": "총 수출액"},
+        "total_import":               {"type": "number",  "label": "총 수입액"},
+        "trade_balance":              {"type": "calculated", "label": "무역수지", "formula": "total_export - total_import"},
+        "top_products":               {"type": "text",    "label": "주요 품목"},
+        "top_markets":                {"type": "text",    "label": "주요 시장"},
+        "growth_analysis":            {"type": "text",    "label": "성장 분석"},
+        "risk_factors":               {"type": "text",    "label": "리스크 요인"},
+        "strategic_recommendations":  {"type": "text",    "label": "전략적 권고"},
+        "chart_data":                 {"type": "text",    "label": "차트 데이터"},
+        "conclusion":                 {"type": "text",    "label": "결론"}
+      }
+    },
+    "dormant_buyer": {
+      "type": "object",
+      "description": "휴면 바이어 재활성화 데이터",
+      "fields": {
+        "buyer_name":           {"type": "string",  "label": "바이어명"},
+        "last_order_date":      {"type": "date",    "label": "최종 주문일"},
+        "dormant_period":       {"type": "string",  "label": "휴면 기간"},
+        "contact_email":        {"type": "string",  "label": "연락처 이메일"},
+        "reactivation_reason":  {"type": "text",    "label": "재활성화 사유"},
+        "email_subject":        {"type": "string",  "label": "이메일 제목"},
+        "email_body":           {"type": "text",    "label": "이메일 본문"},
+        "follow_up_plan":       {"type": "text",    "label": "팔로업 계획"}
+      }
+    },
+    "certified_exporter": {
+      "type": "object",
+      "description": "인증수출자 자체평가 데이터",
+      "fields": {
+        "origin_manager":         {"type": "string",  "label": "원산지 관리 담당자"},
+        "training_completed":     {"type": "select",  "label": "교육 이수 여부"},
+        "origin_manual":          {"type": "select",  "label": "원산지관리 매뉴얼 보유"},
+        "verification_prepared":  {"type": "select",  "label": "검증 대비 여부"},
+        "oc_management":          {"type": "select",  "label": "원산지확인서 관리"},
+        "bom_management":         {"type": "select",  "label": "BOM 관리"},
+        "process_diagram":        {"type": "select",  "label": "공정도 보유"},
+        "material_records":       {"type": "select",  "label": "원재료 기록 관리"},
+        "export_dec_storage":     {"type": "select",  "label": "수출신고필증 보관"},
+        "co_history":             {"type": "select",  "label": "C/O 발급 이력 관리"},
+        "cost_calculation":       {"type": "select",  "label": "원가계산 가능"},
+        "inventory_management":   {"type": "select",  "label": "재고 관리"},
+        "accounting_consistency": {"type": "select",  "label": "회계 일관성"},
+        "customs_audit":          {"type": "select",  "label": "관세 심사 대비"},
+        "internal_control":       {"type": "select",  "label": "내부 통제"},
+        "customs_violation":      {"type": "select",  "label": "관세법 위반 이력"},
+        "fta_preference":         {"type": "select",  "label": "FTA 특혜 활용"},
+        "correction_history":     {"type": "select",  "label": "정정 이력"},
+        "trade_safety":           {"type": "select",  "label": "무역 안전 관리"},
+        "compliance_training":    {"type": "select",  "label": "컴플라이언스 교육"}
+      }
+    },
+    "amended_dec": {
+      "type": "object",
+      "description": "수정신고/경정청구 데이터",
+      "fields": {
+        "original_dec_no":        {"type": "string",     "label": "원 신고번호"},
+        "original_tax_amount":    {"type": "number",     "label": "원 납부세액"},
+        "original_hs_code":       {"type": "string",     "label": "원 HS코드"},
+        "original_customs_value": {"type": "number",     "label": "원 과세가격"},
+        "corrected_hs_code":      {"type": "string",     "label": "정정 HS코드"},
+        "corrected_customs_value": {"type": "number",    "label": "정정 과세가격"},
+        "corrected_tax_amount":   {"type": "number",     "label": "정정 납부세액"},
+        "difference":             {"type": "calculated", "label": "차액", "formula": "corrected_tax_amount - original_tax_amount"},
+        "amendment_type":         {"type": "select",     "label": "수정 유형"},
+        "additional_tax":         {"type": "calculated", "label": "추가 납부세액", "formula": "max(difference, 0)"},
+        "penalty_rate":           {"type": "number",     "label": "가산세율(%)"},
+        "penalty_amount":         {"type": "calculated", "label": "가산세", "formula": "additional_tax * penalty_rate / 100"},
+        "application_date":       {"type": "date",       "label": "신청일"},
+        "reason":                 {"type": "text",       "label": "사유"},
+        "supporting_docs":        {"type": "text",       "label": "증빙 서류"}
+      }
+    },
+    "biz_plan": {
+      "type": "object",
+      "description": "사업계획서 데이터",
+      "fields": {
+        "plan_title":           {"type": "string",  "label": "계획서 제목"},
+        "plan_period":          {"type": "string",  "label": "계획 기간"},
+        "target_market":        {"type": "string",  "label": "대상 시장"},
+        "target_product":       {"type": "string",  "label": "대상 제품"},
+        "market_size":          {"type": "string",  "label": "시장 규모"},
+        "market_growth":        {"type": "string",  "label": "시장 성장률"},
+        "competitors":          {"type": "text",    "label": "경쟁사"},
+        "swot_strengths":       {"type": "text",    "label": "강점 (S)"},
+        "swot_weaknesses":      {"type": "text",    "label": "약점 (W)"},
+        "swot_opportunities":   {"type": "text",    "label": "기회 (O)"},
+        "swot_threats":         {"type": "text",    "label": "위협 (T)"},
+        "entry_strategy":       {"type": "text",    "label": "진입 전략"},
+        "revenue_projection":   {"type": "number",  "label": "매출 예상"},
+        "cost_estimate":        {"type": "number",  "label": "비용 예상"},
+        "budget_request":       {"type": "number",  "label": "예산 요청"}
       }
     }
   },

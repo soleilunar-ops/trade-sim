@@ -1,0 +1,786 @@
+{
+  "meta": {
+    "form_name": "수입신고서",
+    "form_name_en": "Import Declaration",
+    "description": "관세청 기재요령 기반 수입신고서 양식 필드 정의",
+    "version": "1.0",
+    "total_fields": 54,
+    "sections": [
+      { "key": "declaration", "label": "신고정보", "order": 1 },
+      { "key": "importer", "label": "수입자/납세의무자", "order": 2 },
+      { "key": "overseas", "label": "해외거래처", "order": 3 },
+      { "key": "goods", "label": "물품정보", "order": 4 },
+      { "key": "transport", "label": "운송정보", "order": 5 },
+      { "key": "price", "label": "가격정보", "order": 6 },
+      { "key": "tax", "label": "세액", "order": 7 },
+      { "key": "origin_cert", "label": "원산지증명", "order": 8 }
+    ]
+  },
+  "fields": [
+    {
+      "field_key": "declaration_no",
+      "field_label": "신고번호",
+      "field_type": "text",
+      "section": "declaration",
+      "is_required": true,
+      "is_critical": true,
+      "field_order": 1,
+      "placeholder": "예: 12345-24-000001X",
+      "help_text": "세관코드(5자리)-연도(2자리)-일련번호(6자리)+구분(1자리)로 구성됩니다.",
+      "validation_rule": {
+        "pattern": "^[0-9]{5}-[0-9]{2}-[0-9]{6}[A-Z]$",
+        "message": "신고번호 형식이 올바르지 않습니다. (예: 12345-24-000001X)"
+      }
+    },
+    {
+      "field_key": "declaration_date",
+      "field_label": "신고일",
+      "field_type": "date",
+      "section": "declaration",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 2,
+      "placeholder": "YYYY-MM-DD",
+      "help_text": "수입신고서를 세관에 제출하는 날짜입니다."
+    },
+    {
+      "field_key": "customs_office",
+      "field_label": "세관·과",
+      "field_type": "text",
+      "section": "declaration",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 3,
+      "placeholder": "예: 인천세관 수입통관1과",
+      "help_text": "신고를 접수하는 세관 및 담당 과를 기재합니다."
+    },
+    {
+      "field_key": "declaration_type",
+      "field_label": "신고구분",
+      "field_type": "select",
+      "section": "declaration",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 4,
+      "help_text": "수입신고의 유형을 선택합니다. 일반수입은 A, 간이수입은 C입니다.",
+      "options": [
+        { "value": "A", "label": "A - 일반수입신고" },
+        { "value": "B", "label": "B - 보세구역반입 전 신고" },
+        { "value": "C", "label": "C - 간이수입신고" },
+        { "value": "E", "label": "E - 우편물수입신고" }
+      ]
+    },
+    {
+      "field_key": "transaction_type",
+      "field_label": "거래구분",
+      "field_type": "select",
+      "section": "declaration",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 5,
+      "help_text": "수입 거래의 유형을 선택합니다.",
+      "options": [
+        { "value": "11", "label": "11 - 일반수입(매매계약)" },
+        { "value": "12", "label": "12 - 위탁가공(임가공)" },
+        { "value": "13", "label": "13 - 무상수입" },
+        { "value": "14", "label": "14 - 재수입(재수출면세)" },
+        { "value": "15", "label": "15 - 전자상거래" },
+        { "value": "16", "label": "16 - 기타 유상" },
+        { "value": "21", "label": "21 - 외투기업 자본재" },
+        { "value": "31", "label": "31 - 외국물품 반송" }
+      ]
+    },
+    {
+      "field_key": "importer_name",
+      "field_label": "납세의무자 상호",
+      "field_type": "text",
+      "section": "importer",
+      "is_required": true,
+      "is_critical": true,
+      "field_order": 6,
+      "placeholder": "예: (주)한국무역",
+      "help_text": "수입화물에 대한 납세의무를 지는 자(수입자)의 상호를 기재합니다."
+    },
+    {
+      "field_key": "importer_customs_no",
+      "field_label": "통관고유부호",
+      "field_type": "text",
+      "section": "importer",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 7,
+      "placeholder": "예: ABCD-123-45678",
+      "help_text": "관세청에서 부여한 수입자의 통관고유부호입니다.",
+      "validation_rule": {
+        "pattern": "^[A-Z]{4}-[0-9]{3}-[0-9]{5}$",
+        "message": "통관고유부호 형식이 올바르지 않습니다. (예: ABCD-123-45678)"
+      }
+    },
+    {
+      "field_key": "importer_business_no",
+      "field_label": "사업자등록번호",
+      "field_type": "text",
+      "section": "importer",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 8,
+      "placeholder": "예: 123-45-67890",
+      "help_text": "수입자의 사업자등록번호(10자리)를 기재합니다.",
+      "validation_rule": {
+        "pattern": "^[0-9]{3}-[0-9]{2}-[0-9]{5}$",
+        "message": "사업자등록번호 형식이 올바르지 않습니다. (예: 123-45-67890)"
+      }
+    },
+    {
+      "field_key": "importer_address",
+      "field_label": "주소",
+      "field_type": "textarea",
+      "section": "importer",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 9,
+      "placeholder": "수입자의 사업장 소재지를 기재합니다.",
+      "help_text": "납세의무자의 사업장 주소를 기재합니다."
+    },
+    {
+      "field_key": "importer_tel",
+      "field_label": "전화번호",
+      "field_type": "text",
+      "section": "importer",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 10,
+      "placeholder": "예: 02-1234-5678",
+      "help_text": "수입자의 연락 가능한 전화번호를 기재합니다."
+    },
+    {
+      "field_key": "overseas_supplier",
+      "field_label": "해외거래처(매도인) 상호",
+      "field_type": "text",
+      "section": "overseas",
+      "is_required": true,
+      "is_critical": true,
+      "field_order": 11,
+      "placeholder": "예: ABC Trading Co., Ltd.",
+      "help_text": "물품을 판매한 해외 매도인(Seller)의 상호를 기재합니다."
+    },
+    {
+      "field_key": "overseas_supplier_country",
+      "field_label": "해외거래처 국가",
+      "field_type": "text",
+      "section": "overseas",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 12,
+      "placeholder": "예: CN (국가코드 2자리)",
+      "help_text": "해외거래처 소재 국가의 ISO 2자리 코드를 기재합니다.",
+      "validation_rule": {
+        "pattern": "^[A-Z]{2}$",
+        "message": "국가코드는 영문 대문자 2자리로 입력하세요. (예: CN, US, JP)"
+      }
+    },
+    {
+      "field_key": "overseas_supplier_code",
+      "field_label": "해외거래처부호",
+      "field_type": "text",
+      "section": "overseas",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 13,
+      "placeholder": "관세청 등록 해외거래처부호",
+      "help_text": "관세청에 등록된 해외거래처 부호가 있는 경우 기재합니다."
+    },
+    {
+      "field_key": "shipper_name",
+      "field_label": "해외공급자(B/L Shipper)",
+      "field_type": "text",
+      "section": "overseas",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 14,
+      "placeholder": "B/L상 Shipper 명칭",
+      "help_text": "선하증권(B/L)에 기재된 Shipper(송하인)의 명칭을 기재합니다."
+    },
+    {
+      "field_key": "origin_country",
+      "field_label": "원산지국",
+      "field_type": "text",
+      "section": "overseas",
+      "is_required": true,
+      "is_critical": true,
+      "field_order": 15,
+      "placeholder": "예: CN (국가코드 2자리)",
+      "help_text": "물품이 생산/제조/가공된 원산지 국가 코드입니다. 관세율 및 FTA 적용의 기준이 됩니다.",
+      "validation_rule": {
+        "pattern": "^[A-Z]{2}$",
+        "message": "국가코드는 영문 대문자 2자리로 입력하세요."
+      }
+    },
+    {
+      "field_key": "loading_country",
+      "field_label": "적출국",
+      "field_type": "text",
+      "section": "overseas",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 16,
+      "placeholder": "예: CN (국가코드 2자리)",
+      "help_text": "물품이 우리나라로 향하여 선적(적재)된 국가 코드입니다.",
+      "validation_rule": {
+        "pattern": "^[A-Z]{2}$",
+        "message": "국가코드는 영문 대문자 2자리로 입력하세요."
+      }
+    },
+    {
+      "field_key": "hs_code",
+      "field_label": "세번부호(HSK 10단위)",
+      "field_type": "text",
+      "section": "goods",
+      "is_required": true,
+      "is_critical": true,
+      "field_order": 17,
+      "placeholder": "예: 8471300000",
+      "help_text": "관세·통계통합품목분류표(HSK)에 의한 10자리 세번부호입니다. 관세율, 수출입 요건 등의 기준이 됩니다.",
+      "validation_rule": {
+        "pattern": "^[0-9]{10}$",
+        "message": "HSK 세번부호는 숫자 10자리로 입력하세요."
+      }
+    },
+    {
+      "field_key": "item_name",
+      "field_label": "품명",
+      "field_type": "text",
+      "section": "goods",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 18,
+      "placeholder": "세번부호에 해당하는 품명",
+      "help_text": "관세율표상 해당 세번에 대응하는 품명을 기재합니다."
+    },
+    {
+      "field_key": "trade_name",
+      "field_label": "거래품명",
+      "field_type": "text",
+      "section": "goods",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 19,
+      "placeholder": "실제 거래 시 사용된 품명",
+      "help_text": "인보이스 등 거래서류상 기재된 실제 거래품명을 기재합니다."
+    },
+    {
+      "field_key": "brand",
+      "field_label": "상표",
+      "field_type": "text",
+      "section": "goods",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 20,
+      "placeholder": "상표명 (있는 경우)",
+      "help_text": "물품에 표시된 상표(브랜드)가 있는 경우 기재합니다."
+    },
+    {
+      "field_key": "model_spec",
+      "field_label": "모델·규격",
+      "field_type": "textarea",
+      "section": "goods",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 21,
+      "placeholder": "모델번호, 규격, 사양 등",
+      "help_text": "물품의 모델번호, 규격, 사양 등을 상세히 기재합니다."
+    },
+    {
+      "field_key": "ingredient",
+      "field_label": "성분",
+      "field_type": "text",
+      "section": "goods",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 22,
+      "placeholder": "주요 성분/재질",
+      "help_text": "물품의 주요 성분 또는 재질을 기재합니다. HS분류에 영향을 줄 수 있습니다."
+    },
+    {
+      "field_key": "quantity",
+      "field_label": "수량",
+      "field_type": "number",
+      "section": "goods",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 23,
+      "placeholder": "0",
+      "help_text": "신고 물품의 수량을 기재합니다.",
+      "validation_rule": {
+        "min": 0,
+        "message": "수량은 0 이상이어야 합니다."
+      }
+    },
+    {
+      "field_key": "quantity_unit",
+      "field_label": "수량단위",
+      "field_type": "text",
+      "section": "goods",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 24,
+      "placeholder": "예: KG, EA, MT, SET",
+      "help_text": "관세율표에 정해진 수량 단위를 기재합니다."
+    },
+    {
+      "field_key": "unit_price",
+      "field_label": "단가",
+      "field_type": "number",
+      "section": "goods",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 25,
+      "placeholder": "0.00",
+      "help_text": "물품 1단위당 가격을 결제통화 기준으로 기재합니다.",
+      "validation_rule": {
+        "min": 0,
+        "decimal_places": 2,
+        "message": "단가는 0 이상의 숫자로 입력하세요."
+      }
+    },
+    {
+      "field_key": "amount",
+      "field_label": "금액",
+      "field_type": "number",
+      "section": "goods",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 26,
+      "placeholder": "0.00",
+      "help_text": "수량 x 단가로 산출된 총 물품대금(결제통화 기준)입니다.",
+      "validation_rule": {
+        "min": 0,
+        "decimal_places": 2,
+        "message": "금액은 0 이상의 숫자로 입력하세요."
+      }
+    },
+    {
+      "field_key": "net_weight_kg",
+      "field_label": "순중량(KG)",
+      "field_type": "number",
+      "section": "goods",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 27,
+      "placeholder": "0.000",
+      "help_text": "포장재를 제외한 물품 자체의 중량을 KG 단위로 기재합니다.",
+      "validation_rule": {
+        "min": 0,
+        "decimal_places": 3,
+        "message": "순중량은 0 이상의 숫자로 입력하세요."
+      }
+    },
+    {
+      "field_key": "bl_no",
+      "field_label": "B/L(AWB)번호",
+      "field_type": "text",
+      "section": "transport",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 28,
+      "placeholder": "예: COSU6123456789",
+      "help_text": "선하증권(B/L) 또는 항공화물운송장(AWB)의 번호를 기재합니다."
+    },
+    {
+      "field_key": "cargo_mgmt_no",
+      "field_label": "화물관리번호",
+      "field_type": "text",
+      "section": "transport",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 29,
+      "placeholder": "적하목록 화물관리번호",
+      "help_text": "적하목록에 기재된 화물관리번호를 기재합니다."
+    },
+    {
+      "field_key": "arrival_date",
+      "field_label": "입항일",
+      "field_type": "date",
+      "section": "transport",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 30,
+      "placeholder": "YYYY-MM-DD",
+      "help_text": "물품을 적재한 선박/항공기가 국내 항만/공항에 도착한 날짜입니다."
+    },
+    {
+      "field_key": "storage_date",
+      "field_label": "반입일",
+      "field_type": "date",
+      "section": "transport",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 31,
+      "placeholder": "YYYY-MM-DD",
+      "help_text": "물품이 보세구역에 반입된 날짜입니다."
+    },
+    {
+      "field_key": "transport_mode",
+      "field_label": "운송형태",
+      "field_type": "select",
+      "section": "transport",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 32,
+      "help_text": "물품의 운송수단 형태를 선택합니다.",
+      "options": [
+        { "value": "10", "label": "10 - 항공" },
+        { "value": "20", "label": "20 - 철도" },
+        { "value": "30", "label": "30 - 육상(도로)" },
+        { "value": "40", "label": "40 - 해상" },
+        { "value": "50", "label": "50 - 우편" },
+        { "value": "60", "label": "60 - 복합운송" }
+      ]
+    },
+    {
+      "field_key": "container_no",
+      "field_label": "컨테이너번호",
+      "field_type": "text",
+      "section": "transport",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 33,
+      "placeholder": "예: ABCU1234567",
+      "help_text": "컨테이너 번호를 기재합니다. (영문4자리+숫자7자리)",
+      "validation_rule": {
+        "pattern": "^[A-Z]{4}[0-9]{7}$",
+        "message": "컨테이너번호 형식이 올바르지 않습니다. (예: ABCU1234567)"
+      }
+    },
+    {
+      "field_key": "vessel_name",
+      "field_label": "선(기)명",
+      "field_type": "text",
+      "section": "transport",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 34,
+      "placeholder": "선박명 또는 항공기명",
+      "help_text": "물품을 운송한 선박명 또는 항공기명을 기재합니다."
+    },
+    {
+      "field_key": "arrival_port",
+      "field_label": "국내도착항",
+      "field_type": "text",
+      "section": "transport",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 35,
+      "placeholder": "예: KRINC (인천항)",
+      "help_text": "물품이 도착한 국내 항만/공항의 부호를 기재합니다."
+    },
+    {
+      "field_key": "incoterms",
+      "field_label": "인도조건",
+      "field_type": "select",
+      "section": "price",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 36,
+      "help_text": "매매계약서상의 인도조건(Incoterms)을 선택합니다. 과세가격 산출의 기준이 됩니다.",
+      "options": [
+        { "value": "EXW", "label": "EXW - 공장인도" },
+        { "value": "FCA", "label": "FCA - 운송인인도" },
+        { "value": "FAS", "label": "FAS - 선측인도" },
+        { "value": "FOB", "label": "FOB - 본선인도" },
+        { "value": "CFR", "label": "CFR - 운임포함인도" },
+        { "value": "CIF", "label": "CIF - 운임·보험료포함인도" },
+        { "value": "CPT", "label": "CPT - 운송비지급인도" },
+        { "value": "CIP", "label": "CIP - 운송비·보험료지급인도" },
+        { "value": "DAP", "label": "DAP - 도착장소인도" },
+        { "value": "DPU", "label": "DPU - 도착지양하인도" },
+        { "value": "DDP", "label": "DDP - 관세지급인도" }
+      ]
+    },
+    {
+      "field_key": "settlement_currency",
+      "field_label": "결제통화",
+      "field_type": "text",
+      "section": "price",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 37,
+      "placeholder": "예: USD, EUR, JPY, CNY",
+      "help_text": "대금 결제에 사용되는 통화의 ISO 코드를 기재합니다.",
+      "validation_rule": {
+        "pattern": "^[A-Z]{3}$",
+        "message": "통화코드는 영문 대문자 3자리로 입력하세요. (예: USD)"
+      }
+    },
+    {
+      "field_key": "settlement_amount",
+      "field_label": "결제금액",
+      "field_type": "number",
+      "section": "price",
+      "is_required": true,
+      "is_critical": true,
+      "field_order": 38,
+      "placeholder": "0.00",
+      "help_text": "결제통화 기준으로 실제 지급하는(또는 지급할) 총 금액입니다.",
+      "validation_rule": {
+        "min": 0,
+        "decimal_places": 2,
+        "message": "결제금액은 0 이상의 숫자로 입력하세요."
+      }
+    },
+    {
+      "field_key": "settlement_method",
+      "field_label": "결제방법",
+      "field_type": "select",
+      "section": "price",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 39,
+      "help_text": "대금 결제방법을 선택합니다.",
+      "options": [
+        { "value": "LC", "label": "LC - 신용장(Letter of Credit)" },
+        { "value": "DA", "label": "DA - 인수인도조건(Documents against Acceptance)" },
+        { "value": "DP", "label": "DP - 지급인도조건(Documents against Payment)" },
+        { "value": "TT", "label": "TT - 전신환(Telegraphic Transfer)" },
+        { "value": "COD", "label": "COD - 상품인도결제(Cash on Delivery)" },
+        { "value": "CAD", "label": "CAD - 서류상환결제(Cash against Documents)" },
+        { "value": "OA", "label": "OA - 외상거래(Open Account)" }
+      ]
+    },
+    {
+      "field_key": "exchange_rate",
+      "field_label": "환율",
+      "field_type": "number",
+      "section": "price",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 40,
+      "placeholder": "0.00",
+      "help_text": "관세청장이 고시한 주간 환율을 적용합니다. 결제통화 1단위당 원화(KRW) 금액입니다.",
+      "validation_rule": {
+        "min": 0,
+        "decimal_places": 2,
+        "message": "환율은 0 이상의 숫자로 입력하세요."
+      }
+    },
+    {
+      "field_key": "freight_krw",
+      "field_label": "운임(원화)",
+      "field_type": "number",
+      "section": "price",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 41,
+      "placeholder": "0",
+      "help_text": "수입항까지의 운송비용을 원화로 기재합니다. FOB 조건인 경우 별도 기재가 필요합니다.",
+      "validation_rule": {
+        "min": 0,
+        "message": "운임은 0 이상의 숫자로 입력하세요."
+      }
+    },
+    {
+      "field_key": "insurance_krw",
+      "field_label": "보험료(원화)",
+      "field_type": "number",
+      "section": "price",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 42,
+      "placeholder": "0",
+      "help_text": "수입항까지의 보험료를 원화로 기재합니다. FOB/CFR 조건인 경우 별도 기재가 필요합니다.",
+      "validation_rule": {
+        "min": 0,
+        "message": "보험료는 0 이상의 숫자로 입력하세요."
+      }
+    },
+    {
+      "field_key": "addition_amount_krw",
+      "field_label": "가산금액(원화)",
+      "field_type": "number",
+      "section": "price",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 43,
+      "placeholder": "0",
+      "help_text": "과세가격에 가산해야 할 금액입니다. 로열티, 수수료, 용기비용 등이 해당됩니다. 대리급 이상 시나리오에서 활용됩니다.",
+      "validation_rule": {
+        "min": 0,
+        "message": "가산금액은 0 이상의 숫자로 입력하세요."
+      }
+    },
+    {
+      "field_key": "deduction_amount_krw",
+      "field_label": "공제금액(원화)",
+      "field_type": "number",
+      "section": "price",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 44,
+      "placeholder": "0",
+      "help_text": "과세가격에서 공제할 수 있는 금액입니다. 수입 후 설치비, 국내 운송비 등이 해당됩니다. 과장급 시나리오에서 활용됩니다.",
+      "validation_rule": {
+        "min": 0,
+        "message": "공제금액은 0 이상의 숫자로 입력하세요."
+      }
+    },
+    {
+      "field_key": "customs_value_usd",
+      "field_label": "과세가격(미화)",
+      "field_type": "calculated",
+      "section": "tax",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 45,
+      "help_text": "CIF 기준으로 환산된 과세가격(미화)입니다. 인도조건에 따라 운임·보험료 가감이 달라집니다.",
+      "validation_rule": {
+        "formula": "incoterms_based_calculation",
+        "description": "FOB: 물품대금 + 운임 + 보험료, CFR: 물품대금 + 보험료, CIF: 물품대금 그대로, EXW: 물품대금 + 내륙운송비 + 운임 + 보험료"
+      }
+    },
+    {
+      "field_key": "customs_value_krw",
+      "field_label": "과세가격(원화)",
+      "field_type": "calculated",
+      "section": "tax",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 46,
+      "help_text": "과세가격(미화) x 환율로 산출된 원화 기준 과세가격입니다.",
+      "validation_rule": {
+        "formula": "customs_value_usd * exchange_rate",
+        "description": "과세가격(미화) x 관세청 고시환율"
+      }
+    },
+    {
+      "field_key": "duty_rate",
+      "field_label": "관세율(%)",
+      "field_type": "number",
+      "section": "tax",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 47,
+      "placeholder": "0.0",
+      "help_text": "해당 HS코드에 적용되는 관세율(%)입니다. 기본세율, 양허세율, FTA 세율 등 가장 유리한 세율을 적용합니다.",
+      "validation_rule": {
+        "min": 0,
+        "max": 100,
+        "decimal_places": 1,
+        "message": "관세율은 0~100 사이의 숫자로 입력하세요."
+      }
+    },
+    {
+      "field_key": "duty_amount",
+      "field_label": "관세액",
+      "field_type": "calculated",
+      "section": "tax",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 48,
+      "help_text": "과세가격(원화) x 관세율(%)로 산출됩니다. 10원 미만은 절사합니다.",
+      "validation_rule": {
+        "formula": "floor(customs_value_krw * duty_rate / 100, -1)",
+        "description": "과세가격(원화) x 관세율(%), 10원 미만 절사"
+      }
+    },
+    {
+      "field_key": "vat_amount",
+      "field_label": "부가세액",
+      "field_type": "calculated",
+      "section": "tax",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 49,
+      "help_text": "(과세가격(원화) + 관세액) x 10%로 산출됩니다. 10원 미만은 절사합니다.",
+      "validation_rule": {
+        "formula": "floor((customs_value_krw + duty_amount) * 0.10, -1)",
+        "description": "(과세가격(원화) + 관세액) x 10%, 10원 미만 절사"
+      }
+    },
+    {
+      "field_key": "total_tax",
+      "field_label": "총납부세액",
+      "field_type": "calculated",
+      "section": "tax",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 50,
+      "help_text": "관세액 + 부가세액의 합계입니다.",
+      "validation_rule": {
+        "formula": "duty_amount + vat_amount",
+        "description": "관세액 + 부가세액"
+      }
+    },
+    {
+      "field_key": "origin_cert_yn",
+      "field_label": "원산지증명서 유무",
+      "field_type": "select",
+      "section": "origin_cert",
+      "is_required": true,
+      "is_critical": false,
+      "field_order": 51,
+      "help_text": "원산지증명서 보유 여부를 선택합니다.",
+      "options": [
+        { "value": "Y", "label": "Y - 있음 (FTA 특혜관세 적용)" },
+        { "value": "N", "label": "N - 없음" },
+        { "value": "X", "label": "X - 해당없음" }
+      ]
+    },
+    {
+      "field_key": "fta_agreement",
+      "field_label": "FTA 협정",
+      "field_type": "select",
+      "section": "origin_cert",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 52,
+      "help_text": "적용할 FTA 협정을 선택합니다. 원산지증명서가 있는 경우(Y)에만 해당됩니다.",
+      "options": [
+        { "value": "KR-CN", "label": "한-중 FTA" },
+        { "value": "KR-US", "label": "한-미 FTA" },
+        { "value": "KR-EU", "label": "한-EU FTA" },
+        { "value": "KR-ASEAN", "label": "한-아세안 FTA" },
+        { "value": "KR-VN", "label": "한-베트남 FTA" },
+        { "value": "KR-IN", "label": "한-인도 CEPA" },
+        { "value": "KR-AU", "label": "한-호주 FTA" },
+        { "value": "KR-CA", "label": "한-캐나다 FTA" },
+        { "value": "KR-NZ", "label": "한-뉴질랜드 FTA" },
+        { "value": "KR-CL", "label": "한-칠레 FTA" },
+        { "value": "KR-GB", "label": "한-영국 FTA" },
+        { "value": "RCEP", "label": "RCEP (역내포괄적경제동반자협정)" },
+        { "value": "KR-EFTA", "label": "한-EFTA FTA" },
+        { "value": "KR-TR", "label": "한-터키 FTA" },
+        { "value": "KR-CO", "label": "한-콜롬비아 FTA" },
+        { "value": "KR-PE", "label": "한-페루 FTA" },
+        { "value": "KR-SG", "label": "한-싱가포르 FTA" }
+      ]
+    },
+    {
+      "field_key": "fta_cert_no",
+      "field_label": "원산지증명서 번호",
+      "field_type": "text",
+      "section": "origin_cert",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 53,
+      "placeholder": "원산지증명서 일련번호",
+      "help_text": "원산지증명서에 기재된 고유번호를 기재합니다."
+    },
+    {
+      "field_key": "fta_duty_rate",
+      "field_label": "FTA 관세율(%)",
+      "field_type": "number",
+      "section": "origin_cert",
+      "is_required": false,
+      "is_critical": false,
+      "field_order": 54,
+      "placeholder": "0.0",
+      "help_text": "FTA 협정에 따른 특혜관세율(%)입니다. 기본관세율보다 낮은 경우 적용됩니다.",
+      "validation_rule": {
+        "min": 0,
+        "max": 100,
+        "decimal_places": 1,
+        "message": "FTA 관세율은 0~100 사이의 숫자로 입력하세요."
+      }
+    }
+  ]
+}

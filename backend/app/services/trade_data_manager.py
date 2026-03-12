@@ -59,8 +59,37 @@ _TASK_KEY_MAP = {
     "DOC_SET_001": "doc_set",
     "PAYMENT_001": "payment",
     "DRAWBACK_001": "drawback",
-    # 수입
+    # 수입 체인A: 계약·발주
+    "IM_CONTRACT_001": "import_contract",
+    # LC_001은 이미 수출 체인5에서 "lc"로 매핑됨 (수입 L/C도 동일 키 사용)
+    "PURCHASE_CERT_001": "purchase_cert",
+    # 수입 체인B: 수입통관
+    "IM_REQ_001": "import_req",
     "IM_DEC_001": "import_declaration",
+    "BONDED_001": "bonded",
+    # 수입 체인C: 물류·입고
+    "CARGO_TRACK_001": "cargo_tracking",
+    "DO_001": "do_exchange",
+    "DEMURRAGE_001": "demurrage",
+    "INSPECT_001": "inspection",
+    # 수입 체인D: 정산
+    "IM_ACCT_001": "import_accounting",
+    "IM_COST_001": "import_cost",
+    # 공통: 환율관리
+    "FX_EXPOSURE_001": "fx_exposure",
+    "FX_HEDGE_001": "fx_hedge",
+    "FX_REPORT_001": "fx_report",
+    # 공통: 이슈대응
+    "CLAIM_001": "claim",
+    "OV_001": "origin_verify",
+    # 공통: 보고서
+    "EXHIBIT_001": "exhibition",
+    "PERF_001": "performance",
+    "DORMANT_001": "dormant_buyer",
+    # 심화
+    "AEO_001": "certified_exporter",
+    "AMEND_DEC_001": "amended_dec",
+    "BIZ_PLAN_001": "biz_plan",
 }
 
 

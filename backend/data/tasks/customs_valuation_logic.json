@@ -1,0 +1,97 @@
+{
+  "version": "1.0",
+  "description": "과세가격 결정 로직 (관세법 제30~35조 기반)",
+  "method_1_transaction_value": {
+    "article": "제30조",
+    "description": "거래가격 기반 과세가격 결정 (제1방법)",
+    "base_formula": "실제 지급 가격 + 가산요소 - 공제요소",
+    "cif_calculation": {
+      "FOB": "CIF = FOB가격 + 운임 + 보험료",
+      "CFR": "CIF = CFR가격 + 보험료",
+      "CIF": "CIF = CIF가격 (운임·보험료 포함)",
+      "EXW": "CIF = EXW가격 + 내륙운송비(수출국) + 운임 + 보험료"
+    },
+    "additions": {
+      "article_30_1": [
+        {
+          "item": "selling_commission",
+          "label": "판매수수료",
+          "description": "구매자가 부담하는 수수료·중개료 (구매수수료 제외)"
+        },
+        {
+          "item": "container_packing",
+          "label": "용기·포장비",
+          "description": "수입물품과 동일체로 취급되는 용기 비용 + 포장 노무비·자재비"
+        },
+        {
+          "item": "assist_value",
+          "label": "무상공급물품",
+          "description": "구매자가 무료/인하 가격으로 공급한 물품·용역의 가격"
+        },
+        {
+          "item": "royalty_license",
+          "label": "로열티·라이선스",
+          "description": "특허권·상표권 등 사용 대가"
+        },
+        {
+          "item": "proceeds",
+          "label": "수익귀속금액",
+          "description": "수입 후 전매·처분·사용 수익 중 판매자 귀속분"
+        },
+        {
+          "item": "freight_insurance",
+          "label": "운임·보험료",
+          "description": "수입항까지의 운임·보험료 및 운송 관련 비용"
+        }
+      ]
+    },
+    "deductions": {
+      "article_30_2": [
+        {
+          "item": "post_import_construction",
+          "label": "설치·조립비",
+          "description": "수입 후 건설·설치·조립·정비·유지 비용"
+        },
+        {
+          "item": "inland_transport_post",
+          "label": "도착 후 운임",
+          "description": "수입항 도착 후 국내 운송 운임·보험료"
+        },
+        {
+          "item": "domestic_taxes",
+          "label": "국내 세금",
+          "description": "수입 시 부과되는 관세 등 세금·공과금"
+        },
+        {
+          "item": "deferred_interest",
+          "label": "연불이자",
+          "description": "연불조건 수입의 이자"
+        }
+      ]
+    }
+  },
+  "tax_calculation": {
+    "customs_value_krw": "CIF가격(외화) × 관세청 고시환율",
+    "duty": "과세가격(원화) × 관세율",
+    "individual_consumption_tax": "(과세가격 + 관세) × 개별소비세율 (해당 품목만)",
+    "education_tax": "개별소비세 × 30% (해당 시)",
+    "agriculture_tax": "관세 × 농특세율 (해당 시)",
+    "vat": "(과세가격 + 관세 + 개별소비세 + 교육세 + 농특세) × 10%",
+    "total_tax": "관세 + 부가세 + 개별소비세 + 교육세 + 농특세"
+  },
+  "fta_comparison": {
+    "description": "FTA 적용 시 기본관세율 vs FTA 관세율 비교",
+    "savings": "과세가격 × (기본관세율 - FTA관세율)",
+    "requirements": [
+      "원산지증명서",
+      "직접운송원칙",
+      "품목별원산지기준(PSR) 충족"
+    ]
+  },
+  "rounding_rules": {
+    "customs_value_usd": "소수점 이하 첫째자리에서 올림",
+    "customs_value_krw": "소수점 이하 절사",
+    "duty_amount": "원 미만 절사",
+    "vat_amount": "원 미만 절사"
+  }
+}

@@ -8,10 +8,10 @@
 
 ## 현재 상태
 
-**현재 Phase**: Phase 4 완료
-**마지막 완료 Step**: Step 4.13~4.16: 체인 통합 테스트 + Phase 4 완료
-**다음 진행할 Step**: Step 5.0: Phase 5 데이터 수집
-**마지막 업데이트**: 2026-03-11
+**현재 Phase**: Phase 5 진행 중
+**마지막 완료 Step**: Step 5.0: Phase 5 데이터 수집 + 스키마 확장 + DB 마이그레이션
+**다음 진행할 Step**: Step 5.1: T22 수입계약 + 결제조건 (3종)
+**마지막 업데이트**: 2026-03-12
 
 ---
 
@@ -111,8 +111,34 @@
 - [x] Step 4.12: T21 무역 영문이메일 (20상황)
 - [x] Step 4.13~4.16: 체인 통합 테스트 + Phase 4 완료
 
-### Phase 5: 수입 + 공통 ⬜
-- [ ] Step 5.0 ~ 5.26: T22~T44 + 통합 테스트
+### Phase 5: 수입 + 공통 🔧
+- [x] Step 5.0: 데이터 수집 + 스키마 확장 + DB 마이그레이션(T40용)
+- [ ] Step 5.1: T22 수입계약 + 결제조건 (3종)
+- [ ] Step 5.2: T23 L/C 개설 / T/T 송금 (4종)
+- [ ] Step 5.3: T24 구매확인서 (1종)
+- [ ] Step 5.4: T25 수입요건 확인 (3종)
+- [ ] Step 5.5: T26 수입신고서 + 과세가격 + 세액 (9종, 45필드)
+- [ ] Step 5.6: T27 보세화물 관리 (1종)
+- [ ] Step 5.7: T28 화물 추적 + 이슈 (2종)
+- [ ] Step 5.8: T29 D/O 교환 + 내륙운송 (2종)
+- [ ] Step 5.9: T30 Demurrage 관리 (2종)
+- [ ] Step 5.10: T31 화물 검수/보험청구 (2종)
+- [ ] Step 5.11: T32 수입 회계처리 (2종)
+- [ ] Step 5.12: T33 수입원가 분석 보고 (2종)
+- [ ] Step 5.13: T34 환노출 분석 (3종)
+- [ ] Step 5.14: T35 선물환 헤지 (3종)
+- [ ] Step 5.15: T36 외국환거래 신고 (1종)
+- [ ] Step 5.16: T37 클레임 대응 (6종)
+- [ ] Step 5.17: T38 원산지 검증 대응 (2종)
+- [ ] Step 5.18: T39 전시회 후속 업무 (3종)
+- [ ] Step 5.19: T40 실적분석/보고 (6종, 연차별 다른 UI)
+- [ ] Step 5.20: T41 휴면 바이어 재활성화 (1종)
+- [ ] Step 5.21: T42 인증수출자 자체평가 (1종)
+- [ ] Step 5.22: T43 수정신고/경정청구 (2종)
+- [ ] Step 5.23: T44 사업계획서 (2종)
+- [ ] Step 5.24: 수입 체인A→B→C→D 플로우 테스트
+- [ ] Step 5.25: 공통/심화 모듈 테스트
+- [ ] Step 5.26: Phase 5 통합 + Git 커밋
 
 ### Phase 6: 체인 연결 + 마무리 ⬜
 - [ ] Step 6.1 ~ 6.8: 연결 + PDF + 대시보드 + 배포
@@ -170,6 +196,7 @@
 | 45 | Step 4.6~4.11: T15~T20 일괄 — 39시나리오, 186가이드, PSR/OC/CO/DOC_SET/PAYMENT/DRAWBACK | 4 |
 | 46 | Step 4.12: T21 무역 영문이메일 — 20시나리오(sub_task), 15가이드, AI 루브릭 연동 | 4 |
 | 47 | Step 4.13~4.16: Phase 4 체인 통합 테스트 — 21태스크 ALL PASS, 114시나리오, 24플로우 | 4 |
+| 48 | Step 5.0: Phase 5 데이터 수집 + 스키마 확장 + DB 마이그레이션 | 5 |
 
 ---
 
@@ -596,3 +623,41 @@
   - ✅ Phase 4 모든 시나리오 validator 통과
   - ✅ trade_data_schema 기준 데이터 흐름 정상
 - 다음 Step에 영향: Phase 5 수입+공통 시작
+
+### Phase 5 사전 준비 (2026-03-12)
+- 작업 내용:
+  1. Phase 5 잔여 데이터 정리: DB에서 35 fields, 2 layouts, 1 data_flow 삭제 + __pycache__/seed_phase5.cpython-312.pyc 삭제
+  2. Docker 재빌드 + 실동작 확인: 3컨테이너 정상, API 테스트 (44 tasks, CI_001 9시나리오, 레이아웃, answer_keys 미노출 확인)
+  3. docs/SETUP_GUIDE.md 생성: 시드 스크립트 실행 순서 가이드 (seed → seed_phase3 → seed_phase4 → 21개 시나리오 스크립트)
+  4. docs/PHASE_5_PROMPTS.md 전면 업데이트: 17개 결정사항 반영, Step별 상세 프롬프트, trade_data 기존/신규 키 구분, DocViewerPanel 9개 신규 템플릿 설계, 시나리오 63개 총괄
+- 생성/수정한 파일: docs/SETUP_GUIDE.md (신규), docs/PHASE_5_PROMPTS.md (전면 재작성), docs/PROGRESS.md
+- 검증 결과: 통과 — Docker 3컨테이너 정상, API 엔드포인트 전체 동작, CI_001 E2E 확인
+- 특이사항: Phase 5 코드 작업은 미시작. 프롬프트 설계와 사전 준비만 완료
+- 다음 Step에 영향: Step 5.0에서 PHASE_5_PROMPTS.md의 프롬프트를 그대로 실행
+
+### Step 5.0: 데이터 수집 + 스키마 확장 + DB 마이그레이션 (2026-03-12)
+- 생성/수정한 파일:
+  - backend/data/tasks/trade_data_schema.json (24키→45키: 21개 신규 키 추가 + import_declaration 40필드 확장)
+  - backend/app/services/trade_data_manager.py (_TASK_KEY_MAP 27→49개: Phase 5 22매핑 추가)
+  - backend/app/models/task_layout.py (career_level 컬럼 추가, UniqueConstraint 변경)
+  - backend/alembic/versions/add_career_level_to_task_layouts.py (신규 마이그레이션)
+  - backend/data/tasks/import_dec_fields.json (신규: 관세청 기재요령 기반 54필드 정의)
+  - backend/data/tasks/customs_valuation_logic.json (신규: 관세법 30-35조 과세가격 결정 로직)
+  - backend/data/tasks/icc_clauses.json (신규: ICC A/B/C 보험약관 비교)
+  - backend/data/tasks/phase5_data_flows.json (신규: 수입 체인 간 6개 데이터 흐름 정의)
+- 검증 결과: 통과 — 8개 항목 전체 통과
+  1. trade_data_schema.json 키 수: 45 (기존 24 + 신규 21)
+  2. _TASK_KEY_MAP 매핑 수: 49 (기존 27 + 신규 22, IM_DEC_001 포함)
+  3. task_layouts 테이블: career_level VARCHAR(20) NULL 컬럼 추가, uq_task_layouts_task_career 제약조건
+  4. Alembic 마이그레이션: db7bc4b0cc40 → a1b2c3d4e5f6 성공
+  5. Validator: 114 시나리오 0 오류 2 경고 (기존과 동일)
+  6. E2E: CI_001 정답=A/100 오답=D/0
+  7. next build: 10 라우트 성공
+  8. Backend import: OK
+- 특이사항:
+  1. docs/references/ PDF 참조: 수입신고서 기재요령(22p), 관세법 제30-35조, SWIFT L/C MT700, 구매확인서, 적하보험증권
+  2. DB task_id와 PHASE_5_PROMPTS.md 가정 불일치 확인 — 실제 ID 사용: OV_001(not ORIGIN_VERIFY), EXHIBIT_001(not EXHIBITION), PERF_001(not PERFORMANCE), AEO_001(not CERT_EXP)
+  3. LC_001은 수출 체인5에서 이미 "lc"로 매핑되어 있어 수입 L/C도 동일 키 재사용
+  4. import_declaration: 빈 객체 → 40필드 확장 (8섹션: 신고정보/수입자/해외거래처/물품/운송/가격/세액/원산지증명)
+  5. phase5_data_flows.json: 6개 흐름 × 27개 필드매핑 정의 (체인A→B→C→D 연결)
+- 다음 Step에 영향: Step 5.1에서 import_contract 필드/시나리오 생성 시 trade_data_schema.json의 키 구조 참조

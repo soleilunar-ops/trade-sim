@@ -1,0 +1,87 @@
+{
+  "description": "Phase 5 수입 체인 간 데이터 흐름 정의 (6개 cross-chain data flows)",
+  "version": "1.0",
+  "flows": [
+    {
+      "flow_id": "FLOW_IM_CONTRACT_TO_LC",
+      "name": "수입계약 → L/C 개설",
+      "from_task_id": "IM_CONTRACT_001",
+      "to_task_id": "LC_001",
+      "type": "reference",
+      "field_mappings": {
+        "seller_name": "beneficiary",
+        "product_name": "description_of_goods",
+        "total_amount": "amount",
+        "currency": "currency",
+        "port_of_loading": "port_of_loading",
+        "port_of_discharge": "port_of_discharge",
+        "latest_shipment_date": "latest_shipment_date"
+      }
+    },
+    {
+      "flow_id": "FLOW_LC_TO_IM_DEC",
+      "name": "L/C 개설 → 수입신고서",
+      "from_task_id": "LC_001",
+      "to_task_id": "IM_DEC_001",
+      "type": "reference",
+      "field_mappings": {
+        "lc_no": "lc_no",
+        "amount": "settlement_amount",
+        "currency": "settlement_currency",
+        "beneficiary": "overseas_supplier"
+      }
+    },
+    {
+      "flow_id": "FLOW_IM_DEC_TO_IM_ACCT",
+      "name": "수입신고서 → 수입회계",
+      "from_task_id": "IM_DEC_001",
+      "to_task_id": "IM_ACCT_001",
+      "type": "reference",
+      "field_mappings": {
+        "customs_value_krw": "purchase_price",
+        "customs_duty_amount": "customs_duty",
+        "vat_amount": "vat_amount"
+      }
+    },
+    {
+      "flow_id": "FLOW_IM_CONTRACT_TO_IM_DEC",
+      "name": "수입계약 → 수입신고서",
+      "from_task_id": "IM_CONTRACT_001",
+      "to_task_id": "IM_DEC_001",
+      "type": "reference",
+      "field_mappings": {
+        "seller_name": "overseas_supplier",
+        "product_name": "product_name",
+        "hs_code": "hs_code",
+        "quantity": "quantity",
+        "unit_price": "unit_price_usd"
+      }
+    },
+    {
+      "flow_id": "FLOW_CARGO_TRACK_TO_DO",
+      "name": "화물추적 → D/O 교환",
+      "from_task_id": "CARGO_TRACK_001",
+      "to_task_id": "DO_001",
+      "type": "reference",
+      "field_mappings": {
+        "bl_no": "bl_no",
+        "vessel_name": "shipping_line",
+        "eta": "delivery_date"
+      }
+    },
+    {
+      "flow_id": "FLOW_IM_ACCT_TO_IM_COST",
+      "name": "수입회계 → 수입원가",
+      "from_task_id": "IM_ACCT_001",
+      "to_task_id": "IM_COST_001",
+      "type": "reference",
+      "field_mappings": {
+        "purchase_price": "purchase_price_usd",
+        "customs_duty": "duty_amount",
+        "freight_cost": "logistics_cost",
+        "insurance_cost": "insurance_cost",
+        "total_landed_cost": "total_cost"
+      }
+    }
+  ]
+}
