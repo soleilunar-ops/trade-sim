@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 5 진행 중
-**마지막 완료 Step**: Step 5.0: Phase 5 데이터 수집 + 스키마 확장 + DB 마이그레이션
-**다음 진행할 Step**: Step 5.1: T22 수입계약 + 결제조건 (3종)
+**마지막 완료 Step**: Step 5.1: T22 수입계약 + 결제조건 (3종)
+**다음 진행할 Step**: Step 5.2: T23 L/C 개설 / T/T 송금 (4종)
 **마지막 업데이트**: 2026-03-12
 
 ---
@@ -113,7 +113,7 @@
 
 ### Phase 5: 수입 + 공통 🔧
 - [x] Step 5.0: 데이터 수집 + 스키마 확장 + DB 마이그레이션(T40용)
-- [ ] Step 5.1: T22 수입계약 + 결제조건 (3종)
+- [x] Step 5.1: T22 수입계약 + 결제조건 (3종)
 - [ ] Step 5.2: T23 L/C 개설 / T/T 송금 (4종)
 - [ ] Step 5.3: T24 구매확인서 (1종)
 - [ ] Step 5.4: T25 수입요건 확인 (3종)
@@ -197,6 +197,7 @@
 | 46 | Step 4.12: T21 무역 영문이메일 — 20시나리오(sub_task), 15가이드, AI 루브릭 연동 | 4 |
 | 47 | Step 4.13~4.16: Phase 4 체인 통합 테스트 — 21태스크 ALL PASS, 114시나리오, 24플로우 | 4 |
 | 48 | Step 5.0: Phase 5 데이터 수집 + 스키마 확장 + DB 마이그레이션 | 5 |
+| 49 | Step 5.1: T22 수입계약 시드 — 3시나리오, 48가이드, 8매핑, 1플로우 | 5 |
 
 ---
 
@@ -661,3 +662,21 @@
   4. import_declaration: 빈 객체 → 40필드 확장 (8섹션: 신고정보/수입자/해외거래처/물품/운송/가격/세액/원산지증명)
   5. phase5_data_flows.json: 6개 흐름 × 27개 필드매핑 정의 (체인A→B→C→D 연결)
 - 다음 Step에 영향: Step 5.1에서 import_contract 필드/시나리오 생성 시 trade_data_schema.json의 키 구조 참조
+
+### Step 5.1: T22 수입계약 + 결제조건 (2026-03-12)
+- 생성/수정한 파일:
+  - backend/scripts/seed_im_contract_scenarios.py (신규 ~500줄)
+  - backend/scripts/validate_scenario.py (Phase 5 수입 문서 9개 doc_type 추가)
+- 검증 결과: 통과 — 5개 항목 전체 통과
+  1. seed 실행: 16필드, 3시나리오, 48가이드, 8매핑, 1레이아웃, 1플로우
+  2. validator: 117 시나리오 0 오류 2 경고 (기존 DOC_SET/PAYMENT 경고만)
+  3. E2E: IM_CONTRACT_001 정답=A/100, 오답=D/0
+  4. data_flow: IM_CONTRACT_001→LC_001 (reference, 4필드매핑)
+  5. PROGRESS.md 업데이트
+- 특이사항:
+  1. 3개 시나리오: NCS(베트남 냉동새우/L/C at sight/$50K), 대기업(독일 CNC선반/D/A 90일/€200K), 중소(중국 스마트워치액세서리/T/T 30%/70%/$15K)
+  2. Tier별 결제조건 분기: NCS=L/C, large_corp=D/A, sme=T/T (결정사항 #2 반영)
+  3. IMPORT_CONTRACT 외 8개 Phase 5 doc_type을 validator에 선등록 (향후 경고 방지)
+  4. 가이드 48개: 16필드(unit 제외 15필드) × 3레벨 — 사실 16필드 × 3레벨 = 48 (unit 포함)
+  5. 필드매핑 8개: seller_name(yellow), product_name(orange), quantity/unit_price(green), payment_terms(blue), incoterms(purple), port_of_discharge(yellow), latest_shipment_date(blue)
+- 다음 Step에 영향: LC_001에서 IM_CONTRACT 데이터 참조 (seller→beneficiary 등)
