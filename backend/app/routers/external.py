@@ -382,3 +382,50 @@ async def get_customs_check_items(
         "error": "데이터 없음",
         "message": "관세청 API 응답을 받지 못했습니다",
     }
+
+
+@router.post("/sync-exchange-rates")
+async def sync_exchange_rates(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """관세환율 수동 동기화 (관리용).
+
+    CUSTOMS_API_KEY가 미설정이면 빈 결과 반환.
+    """
+    settings = get_settings()
+    if not settings.CUSTOMS_API_KEY:
+        return {
+            "synced_currencies": [],
+            "message": "CUSTOMS_API_KEY 미설정",
+            "timestamp": datetime.utcnow().isoformat(),
+        }
+
+    client = _get_customs_client()
+    search_date = datetime.now().strftime("%Y%m%d")
+    synced = []
+
+    currencies = ["USD", "EUR", "JPY", "CNY", "GBP", "AUD"]
+    for currency in currencies:
+        try:
+            result = await client.fetch_exchange_rate(search_date, currency)
+            if result:
+                await CacheManager.set(
+                    db,
+                    "customs_exchange_rate",
+                    currency,
+                    result,
+                    ttl_hours=CustomsAPIClient.TTL_EXCHANGE_RATE,
+                    source_url=f"관세청 관세환율정보 ({search_date})",
+                )
+                synced.append(currency)
+        except Exception:
+            pass
+
+    await db.commit()
+
+    return {
+        "synced_currencies": synced,
+        "total": len(currencies),
+        "timestamp": datetime.utcnow().isoformat(),
+    }

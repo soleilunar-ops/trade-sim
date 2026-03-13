@@ -12,8 +12,20 @@ async def lifespan(app: FastAPI):
     # Startup
     print("🚀 무역 실무 시뮬레이터 서버 시작")
     await init_db()
+
+    # 스케줄러 시작 (test 환경 제외)
+    if settings.APP_ENV != "test":
+        from app.services.scheduler import scheduler, register_jobs
+        register_jobs()
+        scheduler.start()
+        print("⏰ 스케줄러 시작 (환율 동기화 + 캐시 정리)")
+
     yield
+
     # Shutdown
+    if settings.APP_ENV != "test":
+        from app.services.scheduler import scheduler as _scheduler
+        _scheduler.shutdown(wait=False)
     print("🛑 서버 종료")
 
 
