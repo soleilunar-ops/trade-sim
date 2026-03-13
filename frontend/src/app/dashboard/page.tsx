@@ -10,6 +10,8 @@ import {
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
   ResponsiveContainer,
 } from 'recharts';
+import Skeleton from '@/components/common/Skeleton';
+import EmptyState from '@/components/common/EmptyState';
 
 // ─── 타입 ───
 
@@ -176,11 +178,24 @@ export default function DashboardPage() {
 
       <div className="max-w-7xl mx-auto p-6 space-y-6">
         {isLoading ? (
-          <div className="text-center py-16 text-slate-400">데이터를 불러오는 중...</div>
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {[1,2,3,4].map(i => <Skeleton key={i} variant="card" height="100px" />)}
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <Skeleton variant="chart" height="300px" className="lg:col-span-2" />
+              <Skeleton variant="chart" height="300px" />
+            </div>
+          </div>
         ) : !activeProfile ? (
-          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8 text-center">
-            <p className="text-slate-500 mb-4">프로필을 먼저 생성해 주세요.</p>
-            <Link href="/auth/login" className="text-blue-600 hover:underline">프로필 관리</Link>
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-8">
+            <EmptyState
+              icon="👤"
+              title="프로필을 만들어 업무를 시작하세요"
+              description="프로필을 먼저 생성한 후 무역 업무를 경험할 수 있습니다."
+              actionLabel="설정으로 이동"
+              onAction={() => router.push('/settings')}
+            />
           </div>
         ) : (
           <>

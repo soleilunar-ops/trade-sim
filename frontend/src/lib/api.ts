@@ -16,14 +16,37 @@ class ApiClient {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const res = await fetch(`${API_BASE}${path}`, {
-      ...options,
-      headers,
-    });
+    let res: Response;
+    try {
+      res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+    } catch {
+      // 네트워크 에러
+      const { showToast } = await import('@/components/common/Toast');
+      showToast('네트워크 오류. 연결을 확인해주세요', 'error');
+      throw new Error('Network Error');
+    }
 
     if (!res.ok) {
       const error = await res.json().catch(() => ({ detail: 'Unknown error' }));
-      throw new Error(error.detail || `HTTP ${res.status}`);
+      const msg = error.detail || `HTTP ${res.status}`;
+
+      if (res.status === 401) {
+        // 토큰 만료/무효 → 로그인 페이지
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('access_token');
+          window.location.href = '/auth/login';
+        }
+      } else if (res.status === 403) {
+        const { showToast } = await import('@/components/common/Toast');
+        showToast('접근 권한이 없습니다', 'error');
+      } else if (res.status === 404) {
+        // 404는 호출측에서 처리할 수 있도록 throw만
+      } else if (res.status >= 500) {
+        const { showToast } = await import('@/components/common/Toast');
+        showToast('서버 오류. 잠시 후 다시 시도해주세요', 'error');
+      }
+
+      throw new Error(msg);
     }
 
     return res.json();

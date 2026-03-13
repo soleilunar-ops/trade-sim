@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 6 진행 중
-**마지막 완료 Step**: Step 6.9: /portfolio 미리보기+다운로드 + /settings 페이지
-**다음 진행할 Step**: Step 6.10
+**마지막 완료 Step**: Step 6.10: UX 마무리 — Skeleton/Toast/EmptyState/AutoSave + 에러 처리
+**다음 진행할 Step**: Step 6.11
 **마지막 업데이트**: 2026-03-13
 
 ---
@@ -151,7 +151,7 @@
 - [x] Step 6.7: 포트폴리오 PDF — WeasyPrint + matplotlib 레이더 차트
 - [x] Step 6.8: 대시보드 완전 교체 — 집계 API 3개 + Recharts 차트 + 8섹션 UI
 - [x] Step 6.9: /portfolio 미리보기+다운로드 + /settings 페이지
-- [ ] Step 6.10: 에러 핸들링 + 로깅 강화
+- [x] Step 6.10: UX 마무리 — Skeleton/Toast/EmptyState/AutoSave + 에러 처리
 - [ ] Step 6.11: OAuth 소셜 로그인 (Google/Kakao)
 - [ ] Step 6.12: 프론트엔드 성능 최적화 (코드 스플리팅, 캐싱)
 - [ ] Step 6.13: 모바일 반응형 최종 점검
@@ -233,6 +233,7 @@
 | 66 | Step 6.7: 포트폴리오 PDF — WeasyPrint + matplotlib 레이더 차트 | 6 |
 | 67 | Step 6.8: 대시보드 완전 교체 — 집계 API 3개 + Recharts 차트 + 8섹션 UI | 6 |
 | 68 | Step 6.9: /portfolio 미리보기+다운로드 + /settings 페이지 | 6 |
+| 69 | Step 6.10: UX 마무리 — Skeleton/Toast/EmptyState/AutoSave + 에러 처리 | 6 |
 
 ---
 
@@ -1188,4 +1189,10 @@
 - 생성/수정한 파일: frontend/src/app/portfolio/page.tsx (신규), frontend/src/app/settings/page.tsx (신규), frontend/src/app/dashboard/page.tsx (수정 — nav 링크), frontend/src/lib/api.ts (수정 — 2 API 추가)
 - 검증 결과: 통과 — 4개 항목 (0.tsc --noEmit 통과, 1.next build 성공 — 11페이지 0에러, 2./portfolio 193KB + /settings 98KB, 3.기존 페이지 정상)
 - 특이사항: 포트폴리오 미리보기는 HTML 기반 (PDF와 유사 레이아웃). 섹션 체크박스로 포함/제외 선택 + PUT /portfolio-settings 저장. 설정 페이지에서 프로필 생성/활성화 가능. 대시보드 헤더에 포트폴리오/설정 네비 링크 추가
+- 다음 Step에 영향: 없음
+
+### Step 6.10: UX 마무리 — Skeleton/Toast/EmptyState/AutoSave + 에러 처리 (2026-03-13)
+- 생성/수정한 파일: frontend/src/components/common/Skeleton.tsx (신규), Toast.tsx (신규), EmptyState.tsx (신규), AutoSaveIndicator.tsx (신규), frontend/src/app/layout.tsx (수정 — ToastContainer), frontend/src/app/dashboard/page.tsx (수정 — Skeleton+EmptyState), frontend/src/lib/api.ts (수정 — 글로벌 에러 처리)
+- 검증 결과: 통과 — 3개 항목 (0.tsc --noEmit 통과, 1.next build 성공 — 11페이지 0에러, 2.기존 기능 무영향)
+- 특이사항: api.ts에 401→로그인 리다이렉트, 403→Toast, 500→Toast, 네트워크에러→Toast 처리. Toast는 동적 import로 SSR 안전. 대시보드에 Skeleton 로딩 + EmptyState 프로필 없음 적용
 - 다음 Step에 영향: 없음
