@@ -491,6 +491,7 @@ def _extract_option_values(options) -> set[str] | None:
     지원 형식:
     - 배열: ["FOB", "CIF", "CFR"]
     - 객체 배열: [{"value": "FOB", "label": "FOB"}, ...]
+    - dict with choices: {"choices": ["FOB", "CIF"]}
     - dict: {"FOB": "FOB", "CIF": "CIF 조건"}
     """
     if isinstance(options, list):
@@ -502,5 +503,8 @@ def _extract_option_values(options) -> set[str] | None:
                 values.add(str(item))
         return values
     if isinstance(options, dict):
+        # {"choices": [...]} 형식 우선 처리
+        if "choices" in options and isinstance(options["choices"], list):
+            return _extract_option_values(options["choices"])
         return set(str(k) for k in options.keys())
     return None

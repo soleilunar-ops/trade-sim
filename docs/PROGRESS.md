@@ -9,9 +9,9 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 5 진행 중
-**마지막 완료 Step**: Step 5.1: T22 수입계약 + 결제조건 (3종)
-**다음 진행할 Step**: Step 5.2: T23 L/C 개설 / T/T 송금 (4종)
-**마지막 업데이트**: 2026-03-12
+**마지막 완료 Step**: Step 5.3: T24 구매확인서 (1종)
+**다음 진행할 Step**: Step 5.4: T25 수입요건 확인 (3종)
+**마지막 업데이트**: 2026-03-13
 
 ---
 
@@ -114,8 +114,8 @@
 ### Phase 5: 수입 + 공통 🔧
 - [x] Step 5.0: 데이터 수집 + 스키마 확장 + DB 마이그레이션(T40용)
 - [x] Step 5.1: T22 수입계약 + 결제조건 (3종)
-- [ ] Step 5.2: T23 L/C 개설 / T/T 송금 (4종)
-- [ ] Step 5.3: T24 구매확인서 (1종)
+- [x] Step 5.2: T23 L/C 개설 / T/T 송금 (4종)
+- [x] Step 5.3: T24 구매확인서 (1종)
 - [ ] Step 5.4: T25 수입요건 확인 (3종)
 - [ ] Step 5.5: T26 수입신고서 + 과세가격 + 세액 (9종, 45필드)
 - [ ] Step 5.6: T27 보세화물 관리 (1종)
@@ -198,6 +198,8 @@
 | 47 | Step 4.13~4.16: Phase 4 체인 통합 테스트 — 21태스크 ALL PASS, 114시나리오, 24플로우 | 4 |
 | 48 | Step 5.0: Phase 5 데이터 수집 + 스키마 확장 + DB 마이그레이션 | 5 |
 | 49 | Step 5.1: T22 수입계약 시드 — 3시나리오, 48가이드, 8매핑, 1플로우 | 5 |
+| 50 | Step 5.2: T23 L/C 개설 + T/T 송금 — 4시나리오, 28필드, 54가이드 + _extract_option_values 버그 수정 | 5 |
+| 51 | Step 5.3: T24 구매확인서 — 1시나리오, 11필드, 33가이드, 5매핑 | 5 |
 
 ---
 
@@ -680,3 +682,36 @@
   4. 가이드 48개: 16필드(unit 제외 15필드) × 3레벨 — 사실 16필드 × 3레벨 = 48 (unit 포함)
   5. 필드매핑 8개: seller_name(yellow), product_name(orange), quantity/unit_price(green), payment_terms(blue), incoterms(purple), port_of_discharge(yellow), latest_shipment_date(blue)
 - 다음 Step에 영향: LC_001에서 IM_CONTRACT 데이터 참조 (seller→beneficiary 등)
+
+### Step 5.2: T23 L/C 개설 / T/T 송금 (2026-03-13)
+- 생성/수정한 파일:
+  - backend/scripts/seed_lc_open_scenarios.py (신규 ~900줄)
+  - backend/app/services/evaluation_engine.py (_extract_option_values 버그 수정)
+- 검증 결과: 통과 — 6개 항목 전체 통과
+  1. seed 실행: 28필드(L/C 18+T/T 10), 4시나리오, 54가이드(18필드×3레벨), 12매핑, 1레이아웃, 1플로우
+  2. validator: 122 시나리오 0 오류 3 경고 (기존 DOC_SET/PAYMENT + LC_001 bank_fee_note)
+  3. E2E: LC_001(NCS/L/C)=A/100, LC_001(대기업/Usance)=A/100, LC_001(T/T)=A/100, 오답=D/0
+  4. data_flow: LC_001→IM_DEC_001 (reference, lc_no/amount/currency/issuing_bank)
+  5. next build: 10 routes OK
+  6. PROGRESS.md 업데이트
+- 특이사항:
+  1. **_extract_option_values 버그 수정**: {"choices": [...]} 형식 미처리 → dict.keys() 반환 → "choices"만 유효값으로 인식. 전 태스크(CI_001 등)에도 영향. 수정: "choices" 키 존재 시 재귀 호출
+  2. **조건부 필드 처리**: L/C 필드와 T/T 필드를 하나의 task_id에 공존시킴. 모든 필드 is_required=False로 설정 — 프론트엔드에서 task_specific_data.payment_type 기반 조건부 필수 처리. is_critical은 유지하여 rule_evaluate 채점에 반영
+  3. 4종 시나리오: NCS(L/C at sight/식품/$50K), 대기업(L/C usance 90일/기계/€200K), 중소(L/C 소금액/$15K), 중소(T/T 선금30%/전자부품/$15K)
+- 다음 Step에 영향: T/T 시나리오 패턴은 향후 payment_type 분기 태스크에 재사용 가능
+
+### Step 5.3: T24 구매확인서 (2026-03-13)
+- 생성/수정한 파일:
+  - backend/scripts/seed_purchase_cert_scenarios.py (신규 ~400줄)
+- 검증 결과: 통과 — 6개 항목 전체 통과
+  1. seed 실행: 11필드, 1시나리오, 33가이드(11필드×3레벨), 5매핑, 1레이아웃, 0플로우(단독 문서)
+  2. validator: 122 시나리오 0 오류 3 경고
+  3. E2E: PURCHASE_CERT_001 정답=A/100, 오답=D/0
+  4. data_flow: 단독 문서 — 상위/하위 연결 없음
+  5. next build: 10 routes OK
+  6. PROGRESS.md 업데이트
+- 특이사항:
+  1. 내국신용장 기반 영세율 적용 — KRW 국내 거래
+  2. exporter(수출자=구매자)와 supplier(공급자=납품업체) 구분이 핵심 함정
+  3. 필드매핑: exporter_name(yellow), supplier_name(orange), product_name(green), amount(blue), local_lc_no(purple)
+- 다음 Step에 영향: 없음 (단독 문서)
