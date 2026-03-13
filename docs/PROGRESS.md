@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 6 진행 중
-**마지막 완료 Step**: Step 6.13: 수출/수입 전체 관통 테스트 — 44태스크 ALL PASS
-**다음 진행할 Step**: Step 6.14
+**마지막 완료 Step**: Step 6.14: 계산 검증 + 177개 validator + 보안 + pytest
+**다음 진행할 Step**: Step 6.15
 **마지막 업데이트**: 2026-03-13
 
 ---
@@ -155,7 +155,7 @@
 - [x] Step 6.11: OAuth 소셜 로그인 (Google/Kakao)
 - [x] Step 6.12: 5개 서비스 단위 테스트 — pytest 45케이스
 - [x] Step 6.13: 수출/수입 전체 관통 테스트 — 44태스크 ALL PASS
-- [ ] Step 6.14: E2E 통합 테스트 (44태스크 전체)
+- [x] Step 6.14: 계산 검증 + 177개 validator + 보안 + pytest 45 ALL PASS
 - [ ] Step 6.15: 배포 설정 (Vercel + Railway)
 - [ ] Step 6.16: Phase 6 통합 완료 + 최종 문서화
 
@@ -237,6 +237,7 @@
 | 70 | Step 6.11: OAuth 소셜 로그인 (Google/Kakao) — DB+백엔드+프론트 | 6 |
 | 71 | Step 6.12: 5개 서비스 단위 테스트 — pytest 45케이스 | 6 |
 | 72 | Step 6.13: 수출/수입 전체 관통 테스트 — 44태스크 ALL PASS | 6 |
+| 73 | Step 6.14: 계산 검증 + 177개 validator + 보안 + pytest 45 ALL PASS | 6 |
 
 ---
 
@@ -1242,4 +1243,18 @@
   1. 서비스 직접 호출 방식 (HTTP API 아닌 EvaluationEngine.auto_validate/rule_evaluate/calc_grade 직접)
   2. answer_keys를 submitted_data로 사용하여 100% 정답 제출 시뮬레이션
   3. APP_ENV=test로 SQL echo 비활성화
+- 다음 Step에 영향: 없음
+
+### Step 6.14: 계산 검증 + 통합 테스트 (2026-03-13)
+- 생성/수정한 파일: backend/scripts/verify_calculations.py (신규 — calculated 필드 역검증)
+- 검증 결과: 통과 — 6개 항목 전체 통과
+  1. 계산 검증: 12태스크, 104 calculated 필드, 0 오류 (IM_DEC_001 세액 = duty + vat + agriculture_tax 확인)
+  2. 시나리오 validator: 177개 0 오류 11 경고 (tier 간 task_specific_data 키 차이 — 정상)
+  3. 보안 테스트: answer_keys 미노출 확인 (CI_001 9개 시나리오 응답에 answer_keys 없음)
+  4. pytest: 45 passed, 0 failed (0.86s)
+  5. Next.js 빌드: 12 페이지 성공
+  6. DB 통계: 44 tasks, 14 chains, 177 scenarios, 577 fields, 46 layouts, 32 flows, 1653 guides
+- 특이사항:
+  1. total_tax = duty + vat + agriculture_tax + education_tax (초기 수식에 농특세 누락 → 수정)
+  2. 12개 태스크에 calculated 필드 존재 (CI/PI/CONTRACT/ORDER/CLP/EX_DEC/PSR/IM_CONTRACT/IM_DEC/DRAWBACK/PERF/AMEND_DEC)
 - 다음 Step에 영향: 없음
