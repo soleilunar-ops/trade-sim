@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 6 진행 중
-**마지막 완료 Step**: Step 6.11: OAuth 소셜 로그인 (Google/Kakao)
-**다음 진행할 Step**: Step 6.12
+**마지막 완료 Step**: Step 6.12: 5개 서비스 단위 테스트 — pytest 45케이스
+**다음 진행할 Step**: Step 6.13
 **마지막 업데이트**: 2026-03-13
 
 ---
@@ -153,7 +153,7 @@
 - [x] Step 6.9: /portfolio 미리보기+다운로드 + /settings 페이지
 - [x] Step 6.10: UX 마무리 — Skeleton/Toast/EmptyState/AutoSave + 에러 처리
 - [x] Step 6.11: OAuth 소셜 로그인 (Google/Kakao)
-- [ ] Step 6.12: 프론트엔드 성능 최적화 (코드 스플리팅, 캐싱)
+- [x] Step 6.12: 5개 서비스 단위 테스트 — pytest 45케이스
 - [ ] Step 6.13: 모바일 반응형 최종 점검
 - [ ] Step 6.14: E2E 통합 테스트 (44태스크 전체)
 - [ ] Step 6.15: 배포 설정 (Vercel + Railway)
@@ -235,6 +235,7 @@
 | 68 | Step 6.9: /portfolio 미리보기+다운로드 + /settings 페이지 | 6 |
 | 69 | Step 6.10: UX 마무리 — Skeleton/Toast/EmptyState/AutoSave + 에러 처리 | 6 |
 | 70 | Step 6.11: OAuth 소셜 로그인 (Google/Kakao) — DB+백엔드+프론트 | 6 |
+| 71 | Step 6.12: 5개 서비스 단위 테스트 — pytest 45케이스 | 6 |
 
 ---
 
@@ -1211,4 +1212,18 @@
   2. _oauth_login_or_register: oauth_id 조회 → 이메일 매칭 → 신규 생성 3단계
   3. login 엔드포인트에 password_hash null 가드 추가 (OAuth 사용자 이메일 로그인 방지)
   4. 실제 OAuth 동작은 .env에 GOOGLE_CLIENT_ID/SECRET, KAKAO_CLIENT_ID/SECRET 설정 필요
+- 다음 Step에 영향: 없음
+
+### Step 6.12: 5개 서비스 단위 테스트 — pytest 45케이스 (2026-03-13)
+- 생성/수정한 파일: backend/tests/conftest.py (신규 — MockTaskField + 공통 fixture), backend/tests/test_evaluation_engine.py (신규 — 15 케이스), backend/tests/test_feedback_generator.py (신규 — 8 케이스), backend/tests/test_scenario_engine.py (신규 — 8 케이스), backend/tests/test_guide_engine.py (신규 — 6 케이스), backend/tests/test_trade_data_manager.py (신규 — 8 케이스)
+- 검증 결과: 통과 — 45 passed, 0 failed (1.04s)
+  1. evaluation_engine: auto_validate 6개 + rule_evaluate 6개 + calc_grade 3개 = 15 케이스
+  2. feedback_generator: 등급별 피드백 4개 + 오류 요약 2개 + 기본 메시지 1개 + 한국어 톤 1개 = 8 케이스
+  3. scenario_engine: _get_nested_value 4개 + load/load_refs 3개 + feedbacks 구조 1개 = 8 케이스
+  4. guide_engine: get_levels 1개 + update_levels 4개 + toggle 1개 = 6 케이스
+  5. trade_data_manager: _TASK_KEY_MAP 3개 + _INITIAL_TRADE_DATA 2개 + update/save 3개 = 8 케이스
+- 특이사항:
+  1. DB 의존 메서드는 AsyncMock으로 모의 (실제 DB 불필요)
+  2. evaluation_engine + feedback_generator는 순수 로직 테스트 (DB 미사용)
+  3. 6 warnings: datetime.utcnow() deprecation (guide_engine, trade_data_manager) — 기능 영향 없음
 - 다음 Step에 영향: 없음
