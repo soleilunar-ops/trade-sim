@@ -8,9 +8,9 @@
 
 ## 현재 상태
 
-**현재 Phase**: Phase 5 진행 중
-**마지막 완료 Step**: Step 5.26: Phase 5 통합 완료
-**다음 진행할 Step**: Step 6.1 (Phase 6 시작)
+**현재 Phase**: Phase 6 진행 중
+**마지막 완료 Step**: Step 6.0: 사전 점검 + 관세청 API 연동 기반 설정
+**다음 진행할 Step**: Step 6.1
 **마지막 업데이트**: 2026-03-13
 
 ---
@@ -140,8 +140,24 @@
 - [x] Step 5.25: 공통/심화 모듈 테스트
 - [x] Step 5.26: Phase 5 통합 + Git 커밋
 
-### Phase 6: 체인 연결 + 마무리 ⬜
-- [ ] Step 6.1 ~ 6.8: 연결 + PDF + 대시보드 + 배포
+### Phase 6: 체인 연결 + 마무리 🔧
+- [x] Step 6.0: 사전 점검 + 관세청 API 연동 기반 설정
+- [ ] Step 6.1: 관세청 HS코드 API 연동 (TreePanel 실데이터)
+- [ ] Step 6.2: 관세청 환율 API 연동 (CalcPanel 실시간 환율)
+- [ ] Step 6.3: 관세청 FTA PSR API 연동
+- [ ] Step 6.4: Scheduler (APScheduler) — 외부 데이터 주기적 동기화
+- [ ] Step 6.5: PDF 보고서 생성 (WeasyPrint/ReportLab)
+- [ ] Step 6.6: 대시보드 고도화 (진행률 차트, 성과 분석)
+- [ ] Step 6.7: 체인 모드 데이터 연결 강화 (trade_data 전파)
+- [ ] Step 6.8: AI 비동기 평가 실연동 (Claude API)
+- [ ] Step 6.9: 이메일 AI 첨삭 실연동
+- [ ] Step 6.10: 에러 핸들링 + 로깅 강화
+- [ ] Step 6.11: OAuth 소셜 로그인 (Google/Kakao)
+- [ ] Step 6.12: 프론트엔드 성능 최적화 (코드 스플리팅, 캐싱)
+- [ ] Step 6.13: 모바일 반응형 최종 점검
+- [ ] Step 6.14: E2E 통합 테스트 (44태스크 전체)
+- [ ] Step 6.15: 배포 설정 (Vercel + Railway)
+- [ ] Step 6.16: Phase 6 통합 완료 + 최종 문서화
 
 ---
 
@@ -207,6 +223,7 @@
 | 56 | Step 5.16~5.18: T37~T39 이슈대응+전시 시드 — 11시나리오, 41필드, 123가이드 | 5 |
 | 57 | Step 5.19~5.23: T40~T44 실적+심화 시드 — 12시나리오, 88필드, 264가이드 | 5 |
 | 58 | Step 5.24~5.26: Phase 5 통합 테스트 + 완료 — 177시나리오, 44태스크, 전체 PASS | 5 |
+| 59 | Step 6.0: 사전 점검 + 관세청 API 연동 기반 설정 (config 7개, packages 3개, xml_parser) | 6 |
 
 ---
 
@@ -1091,3 +1108,13 @@
   3. 백엔드 import: OK
 - 특이사항: Phase 5 목표 시나리오 수 176개 대비 실제 177개 (T40 PERF_001이 6종으로 1개 추가)
 - 다음 Step에 영향: Phase 6 시작 준비 완료
+
+### Step 6.0: 사전 점검 + 관세청 API 연동 기반 설정 (2026-03-13)
+- 생성/수정한 파일: backend/app/config.py (환경변수 7개 추가), backend/requirements.txt (패키지 3개 추가), backend/app/utils/xml_parser.py (신규), .env.example (환경변수 추가), backend/.env.example (환경변수 추가), docs/PROGRESS.md (Phase 6 체크박스 세분화)
+- 검증 결과: 통과 — 4개 항목 전체 통과
+  0. config.py 기존 필드(DATABASE_URL, JWT_SECRET_KEY, TIMEZONE, ALLOWED_ORIGINS 등) 유지 확인
+  1. get_settings() 신규 필드 정상: CUSTOMS_API_KEY='', CUSTOMS_API_BASE_URL='http://apis.data.go.kr', OAUTH_REDIRECT_BASE='http://localhost:8001'
+  2. parse_customs_xml 정상: 2개 item 파싱 OK, 빈 문자열→{}, 잘못된 XML→{}, body 없는 응답→header만 반환
+  3. requirements.txt에 authlib>=1.3.0, anthropic>=0.39.0, matplotlib>=3.9.0 존재
+- 특이사항: 없음. 모든 신규 환경변수는 기본값 설정으로 기존 환경 영향 없음
+- 다음 Step에 영향: Step 6.1에서 CUSTOMS_API_KEY + xml_parser 사용하여 HS코드 API 연동

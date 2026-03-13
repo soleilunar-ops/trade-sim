@@ -16,6 +16,17 @@ class Settings(BaseSettings):
     CLAUDE_API_KEY: str = ""
     OPENAI_API_KEY: str = ""
 
+    # 관세청 공공데이터 API
+    CUSTOMS_API_KEY: str = ""
+    CUSTOMS_API_BASE_URL: str = "http://apis.data.go.kr"
+
+    # OAuth (Step 6.11에서 사용)
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    KAKAO_CLIENT_ID: str = ""
+    KAKAO_CLIENT_SECRET: str = ""
+    OAUTH_REDIRECT_BASE: str = "http://localhost:8001"
+
     # App
     APP_ENV: str = "development"
     BACKEND_URL: str = "http://localhost:8000"
