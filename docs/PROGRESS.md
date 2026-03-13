@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 6 진행 중
-**마지막 완료 Step**: Step 6.4: 크로스 체인 매핑 보완 + default_data 생성
-**다음 진행할 Step**: Step 6.5
+**마지막 완료 Step**: Step 6.5: AI 평가 완전 구현 — Claude Haiku
+**다음 진행할 Step**: Step 6.6
 **마지막 업데이트**: 2026-03-13
 
 ---
@@ -146,7 +146,7 @@
 - [x] Step 6.2: HS코드 496개 시드 + FTA PSR 6개 시드 + TreePanel API 연동
 - [x] Step 6.3: APScheduler — 관세환율 주간 동기화 + 캐시 정리
 - [x] Step 6.4: 크로스 체인 매핑 보완 + default_data 생성
-- [ ] Step 6.5: PDF 보고서 생성 (WeasyPrint/ReportLab)
+- [x] Step 6.5: AI 평가 완전 구현 — Claude Haiku (이메일+보고서)
 - [ ] Step 6.6: 대시보드 고도화 (진행률 차트, 성과 분석)
 - [ ] Step 6.7: 체인 모드 데이터 연결 강화 (trade_data 전파)
 - [ ] Step 6.8: AI 비동기 평가 실연동 (Claude API)
@@ -228,6 +228,7 @@
 | 61 | Step 6.2: HS코드 496개 시드 + FTA PSR 6개 시드 + TreePanel API 연동 | 6 |
 | 62 | Step 6.3: APScheduler — 관세환율 주간 동기화 + 캐시 정리 | 6 |
 | 63 | Step 6.4: 크로스 체인 매핑 보완 + default_data 생성 | 6 |
+| 64 | Step 6.5: AI 평가 완전 구현 — Claude Haiku (이메일+보고서) | 6 |
 
 ---
 
@@ -1153,4 +1154,10 @@
 - 생성/수정한 파일: backend/scripts/seed_cross_chain_mappings.py (신규), backend/data/tasks/default_trade_data.json (신규), backend/app/services/trade_data_manager.py (수정)
 - 검증 결과: 통과 — 4개 항목 (0.py_compile+JSON 검증 통과, 1.시드 스크립트 실행 성공 2건 신규+6건 보완, 2.크로스 체인 매핑 22건 중 field_mappings 있는 건 확인, 3.default_data 15개 키 로딩 확인)
 - 특이사항: PI_001→CI_001 기존 reference→auto_fill로 변경 + field_mappings 추가. BL_001→EX_DEC_001, IM_DEC_001→DO_001 신규 삽입. 6건 기존 매핑 field_mappings 보완. 중간진입 default_data 7개 체인 프리로드 설정
+- 다음 Step에 영향: 없음
+
+### Step 6.5: AI 평가 완전 구현 — Claude Haiku (2026-03-13)
+- 생성/수정한 파일: backend/app/services/ai_evaluator.py (수정), backend/data/tasks/ai_rubric_report.json (신규)
+- 검증 결과: 통과 — 5개 항목 (0.py_compile 통과, 1.import+루브릭 로딩 확인, 2.should_evaluate PI_001=False/EMAIL_001=True 확인, 3.Claude Haiku API 실제 호출 성공 score=90점, 4.ai_rubric_report.json 유효 JSON)
+- 특이사항: claude-3-haiku-20240307 모델 사용. AI_EVAL_TASKS 4개 등록 (EMAIL_001, MARKET_001, PERF_001, BIZ_PLAN_001). can_use_ai timezone 오류 수정 (aware→naive UTC 변환). 기존 루브릭(ai_rubric_email.json) 재활용, 보고서 루브릭 신규 생성
 - 다음 Step에 영향: 없음
