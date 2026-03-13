@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 6 진행 중
-**마지막 완료 Step**: Step 6.0: 사전 점검 + 관세청 API 연동 기반 설정
-**다음 진행할 Step**: Step 6.1
+**마지막 완료 Step**: Step 6.1: 관세청 API 3개 연동
+**다음 진행할 Step**: Step 6.2
 **마지막 업데이트**: 2026-03-13
 
 ---
@@ -142,7 +142,7 @@
 
 ### Phase 6: 체인 연결 + 마무리 🔧
 - [x] Step 6.0: 사전 점검 + 관세청 API 연동 기반 설정
-- [ ] Step 6.1: 관세청 HS코드 API 연동 (TreePanel 실데이터)
+- [x] Step 6.1: 관세청 API 3개 연동 (환율/실적/세관장확인)
 - [ ] Step 6.2: 관세청 환율 API 연동 (CalcPanel 실시간 환율)
 - [ ] Step 6.3: 관세청 FTA PSR API 연동
 - [ ] Step 6.4: Scheduler (APScheduler) — 외부 데이터 주기적 동기화
@@ -224,6 +224,7 @@
 | 57 | Step 5.19~5.23: T40~T44 실적+심화 시드 — 12시나리오, 88필드, 264가이드 | 5 |
 | 58 | Step 5.24~5.26: Phase 5 통합 테스트 + 완료 — 177시나리오, 44태스크, 전체 PASS | 5 |
 | 59 | Step 6.0: 사전 점검 + 관세청 API 연동 기반 설정 (config 7개, packages 3개, xml_parser) | 6 |
+| 60 | Step 6.1: 관세청 API 3개 연동 — 환율/실적/세관장확인 + Graceful Degradation | 6 |
 
 ---
 
@@ -1118,3 +1119,17 @@
   3. requirements.txt에 authlib>=1.3.0, anthropic>=0.39.0, matplotlib>=3.9.0 존재
 - 특이사항: 없음. 모든 신규 환경변수는 기본값 설정으로 기존 환경 영향 없음
 - 다음 Step에 영향: Step 6.1에서 CUSTOMS_API_KEY + xml_parser 사용하여 HS코드 API 연동
+
+### Step 6.1: 관세청 API 3개 연동 (2026-03-13)
+- 생성/수정한 파일: backend/app/services/customs_api_client.py (신규 ~200줄), backend/app/routers/external.py (3개 엔드포인트 추가)
+- 검증 결과: 통과 — 4개 항목 전체 통과
+  0. 기존 /api/external/ 엔드포인트 3개 (exchange-rate, hs-code, fta-psr) 유지 확인
+  1. customs_api_client import OK
+  2. Graceful Degradation 동작: API 키 없으면 모든 메서드 빈 dict 반환, is_configured=False
+  3. external.py 라우터 6개 엔드포인트 (기존 3 + 신규 3) 확인
+- 특이사항:
+  1. 3개 API: 관세환율정보(customs_exchange_rate, TTL 7일), 수출입실적(trade_statistics, TTL 30일), 세관장확인(customs_check_items, TTL 90일)
+  2. Graceful Degradation 3단계: (1)캐시 유효→캐시 반환, (2)API 키 없음→만료 캐시라도 반환, (3)캐시도 없음→에러 메시지(HTTP 200)
+  3. 관세청 API URL 구조: /1220000/retrieveTrifFxrtInfo, /1220000/retrieveItemNationTradeStats, /1220000/retrieveCustHouseAgrgInfo
+  4. 실제 API 호출은 .env에 CUSTOMS_API_KEY 설정 시 활성화됨
+- 다음 Step에 영향: Step 6.2에서 HS코드 500개 시드 + TreePanel API 연동 시 customs-check 엔드포인트 활용 가능
