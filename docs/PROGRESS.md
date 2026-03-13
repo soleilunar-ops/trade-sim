@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 6 진행 중
-**마지막 완료 Step**: Step 6.6: reports 라우터 + portfolio_settings API + 스키마
-**다음 진행할 Step**: Step 6.7
+**마지막 완료 Step**: Step 6.7: 포트폴리오 PDF — WeasyPrint + matplotlib 레이더 차트
+**다음 진행할 Step**: Step 6.8
 **마지막 업데이트**: 2026-03-13
 
 ---
@@ -148,7 +148,7 @@
 - [x] Step 6.4: 크로스 체인 매핑 보완 + default_data 생성
 - [x] Step 6.5: AI 평가 완전 구현 — Claude Haiku (이메일+보고서)
 - [x] Step 6.6: reports 라우터 + portfolio_settings API + 스키마
-- [ ] Step 6.7: 체인 모드 데이터 연결 강화 (trade_data 전파)
+- [x] Step 6.7: 포트폴리오 PDF — WeasyPrint + matplotlib 레이더 차트
 - [ ] Step 6.8: AI 비동기 평가 실연동 (Claude API)
 - [ ] Step 6.9: 이메일 AI 첨삭 실연동
 - [ ] Step 6.10: 에러 핸들링 + 로깅 강화
@@ -230,6 +230,7 @@
 | 63 | Step 6.4: 크로스 체인 매핑 보완 + default_data 생성 | 6 |
 | 64 | Step 6.5: AI 평가 완전 구현 — Claude Haiku (이메일+보고서) | 6 |
 | 65 | Step 6.6: reports 라우터 + portfolio_settings API + 스키마 | 6 |
+| 66 | Step 6.7: 포트폴리오 PDF — WeasyPrint + matplotlib 레이더 차트 | 6 |
 
 ---
 
@@ -1168,3 +1169,9 @@
 - 검증 결과: 통과 — 5개 항목 (0.py_compile 4파일 통과, 1.Docker import 성공, 2.GET /templates 200 — 7개 조회, 3.GET/PUT /portfolio-settings 200 — 자동생성+업데이트 정상, 4.POST /portfolio-pdf 501 stub 정상)
 - 특이사항: ReportTemplate PK가 UUID가 아닌 str 타입 (id 컬럼이 VARCHAR). PortfolioSettings에 theme 컬럼 없음 — 스키마에서 제외. 포트폴리오 기본 섹션 4개 (summary/task_list/best_works/skill_radar)
 - 다음 Step에 영향: Step 6.7에서 portfolio-pdf 실제 구현 시 501 stub 교체
+
+### Step 6.7: 포트폴리오 PDF — WeasyPrint + matplotlib 레이더 차트 (2026-03-13)
+- 생성/수정한 파일: backend/app/services/pdf_generator.py (신규), backend/app/routers/reports.py (수정 — 501 stub→실제 구현), backend/Dockerfile (수정 — WeasyPrint 시스템 deps), backend/requirements.txt (수정 — weasyprint 63.1)
+- 검증 결과: 통과 — 4개 항목 (0.py_compile 통과, 1.더미데이터 PDF 생성 성공 348KB, 2.API POST /portfolio-pdf 200 — 332KB PDF + Content-Type application/pdf, 3.레이더 차트 base64 이미지 정상)
+- 특이사항: WeasyPrint 62.3 pydyf.transform 오류 → 63.1로 변경. Noto Sans CJK JP 폰트 사용 (KR 패키지가 JP로 등록됨). 14개 part를 6개 축(통관/FTA/서류/물류/회계/영업)으로 매핑. task_results 없어도 빈 포트폴리오 PDF 생성 가능
+- 다음 Step에 영향: 없음

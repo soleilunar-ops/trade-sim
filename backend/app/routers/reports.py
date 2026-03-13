@@ -1,16 +1,20 @@
 """보고서 양식 + 포트폴리오 설정 라우터."""
 
-from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import JSONResponse, StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+import io
 
 from app.database import get_db
 from app.models.report_template import ReportTemplate
 from app.models.portfolio_settings import PortfolioSettings
+from app.models.user_profile import UserProfile
 from app.models.user import User
 from app.schemas.report import ReportTemplateResponse
 from app.schemas.portfolio import PortfolioSettingsResponse, PortfolioSettingsUpdate
+from app.services.pdf_generator import PDFGenerator
 from app.utils.deps import get_current_user
 
 router = APIRouter(prefix="/api/reports", tags=["reports"])
@@ -117,10 +121,39 @@ async def update_portfolio_settings(
 
 @router.post("/portfolio-pdf")
 async def generate_portfolio_pdf(
+    profile_id: str = Query(default=None, description="프로필 ID (없으면 활성 프로필)"),
     current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
 ):
-    """포트폴리오 PDF 생성 (Step 6.7에서 구현)."""
-    return JSONResponse(
-        status_code=501,
-        content={"detail": "PDF 생성 기능은 준비 중입니다"},
+    """포트폴리오 PDF 생성 + 다운로드."""
+    # 프로필 조회
+    if profile_id:
+        from uuid import UUID as _UUID
+        pid = _UUID(profile_id)
+        profile = await db.get(UserProfile, pid)
+        if not profile or profile.user_id != current_user.id:
+            raise HTTPException(status_code=404, detail="프로필을 찾을 수 없습니다")
+    else:
+        result = await db.execute(
+            select(UserProfile).where(
+                UserProfile.user_id == current_user.id,
+                UserProfile.is_active.is_(True),
+            ).limit(1)
+        )
+        profile = result.scalar_one_or_none()
+        if not profile:
+            raise HTTPException(status_code=404, detail="활성 프로필이 없습니다")
+
+    generator = PDFGenerator()
+    pdf_bytes = await generator.generate_portfolio(
+        db, current_user.id, profile.id
+    )
+
+    filename = f"portfolio_{current_user.name}.pdf"
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"'
+        },
     )

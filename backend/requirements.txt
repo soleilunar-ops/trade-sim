@@ -23,7 +23,7 @@ httpx==0.28.1
 apscheduler==3.10.4
 
 # PDF (나중에 사용)
-weasyprint==62.3
+weasyprint==63.1
 reportlab==4.2.5
 
 # Testing
