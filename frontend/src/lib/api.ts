@@ -77,6 +77,30 @@ class ApiClient {
     return this.request<any>(`/api/profile/${profileId}/progress`);
   }
 
+  async getProfileStats(profileId: string) {
+    return this.request<any>(`/api/profile/${profileId}/stats`);
+  }
+
+  async getChainProgress(profileId: string) {
+    return this.request<any>(`/api/profile/${profileId}/chain-progress`);
+  }
+
+  async getPartScores(profileId: string) {
+    return this.request<any>(`/api/profile/${profileId}/part-scores`);
+  }
+
+  async downloadPortfolioPdf(profileId: string) {
+    const token = this.getToken();
+    const headers: Record<string, string> = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const res = await fetch(`${API_BASE}/api/reports/portfolio-pdf?profile_id=${profileId}`, {
+      method: 'POST',
+      headers,
+    });
+    if (!res.ok) throw new Error('PDF 다운로드 실패');
+    return res.blob();
+  }
+
   // Tasks
   async getTaskDetail(taskId: string) {
     return this.request<any>(`/api/tasks/${taskId}`);
