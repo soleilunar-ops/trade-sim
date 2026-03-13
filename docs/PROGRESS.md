@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 6 진행 중
-**마지막 완료 Step**: Step 6.1: 관세청 API 3개 연동
-**다음 진행할 Step**: Step 6.2
+**마지막 완료 Step**: Step 6.2: HS코드 496개 시드 + FTA PSR 6개 시드 + TreePanel API 연동
+**다음 진행할 Step**: Step 6.3
 **마지막 업데이트**: 2026-03-13
 
 ---
@@ -143,7 +143,7 @@
 ### Phase 6: 체인 연결 + 마무리 🔧
 - [x] Step 6.0: 사전 점검 + 관세청 API 연동 기반 설정
 - [x] Step 6.1: 관세청 API 3개 연동 (환율/실적/세관장확인)
-- [ ] Step 6.2: 관세청 환율 API 연동 (CalcPanel 실시간 환율)
+- [x] Step 6.2: HS코드 496개 시드 + FTA PSR 6개 시드 + TreePanel API 연동
 - [ ] Step 6.3: 관세청 FTA PSR API 연동
 - [ ] Step 6.4: Scheduler (APScheduler) — 외부 데이터 주기적 동기화
 - [ ] Step 6.5: PDF 보고서 생성 (WeasyPrint/ReportLab)
@@ -225,6 +225,7 @@
 | 58 | Step 5.24~5.26: Phase 5 통합 테스트 + 완료 — 177시나리오, 44태스크, 전체 PASS | 5 |
 | 59 | Step 6.0: 사전 점검 + 관세청 API 연동 기반 설정 (config 7개, packages 3개, xml_parser) | 6 |
 | 60 | Step 6.1: 관세청 API 3개 연동 — 환율/실적/세관장확인 + Graceful Degradation | 6 |
+| 61 | Step 6.2: HS코드 496개 시드 + FTA PSR 6개 시드 + TreePanel API 연동 | 6 |
 
 ---
 
@@ -1133,3 +1134,9 @@
   3. 관세청 API URL 구조: /1220000/retrieveTrifFxrtInfo, /1220000/retrieveItemNationTradeStats, /1220000/retrieveCustHouseAgrgInfo
   4. 실제 API 호출은 .env에 CUSTOMS_API_KEY 설정 시 활성화됨
 - 다음 Step에 영향: Step 6.2에서 HS코드 500개 시드 + TreePanel API 연동 시 customs-check 엔드포인트 활용 가능
+
+### Step 6.2: HS코드 496개 시드 + FTA PSR 6개 시드 + TreePanel API 연동 (2026-03-13)
+- 생성/수정한 파일: backend/scripts/seed_hs_data.py (신규), backend/scripts/seed_fta_psr_data.py (신규), backend/app/routers/external.py (수정), frontend/src/lib/api.ts (수정), frontend/src/components/panels/TreePanel.tsx (수정)
+- 검증 결과: 통과 — 6개 항목 (0.py_compile 3파일 통과, 1.DB hs_code 496건 확인, 2.DB fta_psr 6건 확인, 3.계층구조 03→0306→030617 확인, 4.API 검색 새우=6건 확인, 5.tsc --noEmit 통과)
+- 특이사항: HS코드 496건 (chapter 96 + heading 180 + subheading 149 + hsk 71). 6개 상세 계층 (수산물/화장품/편직의류/철강제품/기계류/전기기기). TreePanel에 API lazy loading + fallback 모드 추가
+- 다음 Step에 영향: Step 6.3에서 FTA PSR API 연동 시 fta_psr 6건 시드 데이터 활용

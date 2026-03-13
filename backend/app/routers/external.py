@@ -1,10 +1,13 @@
 from datetime import datetime
+from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.database import get_db
+from app.models.external_data_cache import ExternalDataCache
 from app.models.user import User
 from app.utils.deps import get_current_user
 from app.services.cache_manager import CacheManager
@@ -41,6 +44,60 @@ async def get_exchange_rate(
         "rate": cached["data"],
         "fetched_at": cached["fetched_at"],
         "expired": cached["expired"],
+    }
+
+
+@router.get("/hs-codes")
+async def list_hs_codes(
+    level: Optional[str] = Query(None, description="chapter/heading/subheading/hsk"),
+    parent: Optional[str] = Query(None, description="부모 코드 (예: 03 → 하위 호 반환)"),
+    search: Optional[str] = Query(None, description="품명/코드 검색"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """HS코드 목록 조회 (레벨/부모/검색 필터).
+
+    - level=chapter → 류(2자리) 전체 목록
+    - parent=03 → 류 03의 하위 호 목록
+    - search=새우 → 이름에 '새우' 포함하는 코드 검색
+    """
+    query = select(ExternalDataCache).where(
+        ExternalDataCache.data_type == "hs_code"
+    )
+    result = await db.execute(query)
+    rows = result.scalars().all()
+
+    items = []
+    for row in rows:
+        data = row.data_value
+        if not data:
+            continue
+
+        # level 필터
+        if level and data.get("level") != level:
+            continue
+
+        # parent 필터: parent_code가 지정된 코드와 일치
+        if parent and data.get("parent_code") != parent:
+            continue
+
+        # search 필터: code 또는 name_ko에 검색어 포함
+        if search:
+            q = search.lower()
+            code_match = q in data.get("code", "").lower()
+            name_match = q in data.get("name_ko", "").lower()
+            en_match = q in data.get("name_en", "").lower()
+            if not (code_match or name_match or en_match):
+                continue
+
+        items.append(data)
+
+    # 코드 순 정렬
+    items.sort(key=lambda x: x.get("code", ""))
+
+    return {
+        "count": len(items),
+        "items": items,
     }
 
 

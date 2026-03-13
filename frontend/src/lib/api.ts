@@ -114,6 +114,16 @@ class ApiClient {
   async getTaskResult(resultId: string) {
     return this.request<any>(`/api/submit/${resultId}/ai-status`);
   }
+
+  // External Data
+  async getHsCodes(params: { level?: string; parent?: string; search?: string }) {
+    const qs = new URLSearchParams();
+    if (params.level) qs.set('level', params.level);
+    if (params.parent) qs.set('parent', params.parent);
+    if (params.search) qs.set('search', params.search);
+    const q = qs.toString();
+    return this.request<{ count: number; items: any[] }>(`/api/external/hs-codes${q ? `?${q}` : ''}`);
+  }
 }
 
 export const api = new ApiClient();

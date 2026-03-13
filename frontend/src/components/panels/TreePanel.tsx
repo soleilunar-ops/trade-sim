@@ -2,8 +2,20 @@
 
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import { useFormStore } from '@/stores/formStore'
+import { api } from '@/lib/api'
 
 /* ---------- types ---------- */
+
+interface HSItem {
+  code: string
+  level: string // "chapter" | "heading" | "subheading" | "hsk"
+  parent_code: string
+  name_ko: string
+  name_en?: string
+  tariff_rate?: number
+  unit?: string
+  description?: string
+}
 
 interface TreeNode {
   code: string
@@ -11,13 +23,39 @@ interface TreeNode {
   level: number // 1=류, 2=호, 3=소호, 4=HSK
   children?: TreeNode[]
   rate?: string
+  loading?: boolean
 }
 
 interface TreePanelProps {
   panelConfig: Record<string, any>
 }
 
-/* ---------- built-in sample HS data (류 level) ---------- */
+/* ---------- level mapping ---------- */
+
+const LEVEL_MAP: Record<string, number> = {
+  chapter: 1,
+  heading: 2,
+  subheading: 3,
+  hsk: 4,
+}
+
+const CHILD_LEVEL: Record<string, string> = {
+  chapter: 'heading',
+  heading: 'subheading',
+  subheading: 'hsk',
+}
+
+function hsItemToTreeNode(item: HSItem): TreeNode {
+  return {
+    code: item.code,
+    name: item.name_ko,
+    level: LEVEL_MAP[item.level] || 1,
+    rate: item.tariff_rate != null ? `${item.tariff_rate}%` : undefined,
+    children: item.level !== 'hsk' ? [] : undefined, // hsk has no children
+  }
+}
+
+/* ---------- fallback sample data ---------- */
 
 const SAMPLE_HS_DATA: TreeNode[] = [
   { code: '01', name: '살아 있는 동물', level: 1, children: [
@@ -99,7 +137,7 @@ function TreeNodeRow({
   depth: number
   highlight: boolean
 }) {
-  const hasChildren = node.children && node.children.length > 0
+  const hasChildren = node.children && node.children.length >= 0 && node.level < 4
 
   return (
     <div
@@ -114,7 +152,9 @@ function TreeNodeRow({
         onClick={(e) => { e.stopPropagation(); onToggle() }}
         className="w-5 h-5 flex items-center justify-center text-gray-400 flex-shrink-0"
       >
-        {hasChildren ? (expanded ? '\u25BE' : '\u25B8') : '\u00A0'}
+        {node.loading ? (
+          <span className="animate-spin text-blue-400">&#8635;</span>
+        ) : hasChildren ? (expanded ? '\u25BE' : '\u25B8') : '\u00A0'}
       </button>
 
       {/* content */}
@@ -134,39 +174,107 @@ function TreeNodeRow({
 /* ---------- component ---------- */
 
 export default function TreePanel({ panelConfig }: TreePanelProps) {
-  const treeData = (panelConfig?.tree_data as TreeNode[]) || SAMPLE_HS_DATA
   const targetField = (panelConfig?.target_field as string) || 'hs_code'
 
   const setFormData = useFormStore((s) => s.setFormData)
   const formData = useFormStore((s) => s.formData)
   const setCurrentFieldKey = useFormStore((s) => s.setCurrentFieldKey)
 
+  const [treeData, setTreeData] = useState<TreeNode[]>((panelConfig?.tree_data as TreeNode[]) || [])
+  const [useApi, setUseApi] = useState(true)
+  const [apiLoading, setApiLoading] = useState(true)
+
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<string | null>(null)
+  const [searchResults, setSearchResults] = useState<TreeNode[] | null>(null)
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [debouncedSearch, setDebouncedSearch] = useState('')
 
+  // 1. Load chapter-level data from API on mount
+  useEffect(() => {
+    if (panelConfig?.tree_data) {
+      // panelConfig에 직접 tree_data가 있으면 그것 사용
+      setApiLoading(false)
+      setUseApi(false)
+      return
+    }
+
+    let cancelled = false
+    async function loadChapters() {
+      try {
+        const res = await api.getHsCodes({ level: 'chapter' })
+        if (cancelled) return
+        if (res.items && res.items.length > 0) {
+          const nodes = res.items.map(hsItemToTreeNode)
+          setTreeData(nodes)
+          setUseApi(true)
+        } else {
+          // API는 성공했지만 데이터 없음 → fallback
+          setTreeData(SAMPLE_HS_DATA)
+          setUseApi(false)
+        }
+      } catch {
+        // API 실패 → fallback
+        if (!cancelled) {
+          setTreeData(SAMPLE_HS_DATA)
+          setUseApi(false)
+        }
+      } finally {
+        if (!cancelled) setApiLoading(false)
+      }
+    }
+    loadChapters()
+    return () => { cancelled = true }
+  }, [panelConfig?.tree_data])
+
+  // search debounce
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(() => setDebouncedSearch(search), 300)
     return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
   }, [search])
 
-  // search matching
+  // API search
+  useEffect(() => {
+    if (!debouncedSearch.trim()) {
+      setSearchResults(null)
+      return
+    }
+
+    if (!useApi) return // fallback mode uses local search
+
+    let cancelled = false
+    async function doSearch() {
+      try {
+        const res = await api.getHsCodes({ search: debouncedSearch })
+        if (cancelled) return
+        if (res.items) {
+          setSearchResults(res.items.map(hsItemToTreeNode))
+        }
+      } catch {
+        if (!cancelled) setSearchResults(null)
+      }
+    }
+    doSearch()
+    return () => { cancelled = true }
+  }, [debouncedSearch, useApi])
+
+  // local search matching (for fallback mode)
   const allNodes = useMemo(() => flattenNodes(treeData), [treeData])
   const matchedCodes = useMemo(() => {
     if (!debouncedSearch.trim()) return new Set<string>()
+    if (useApi) return new Set<string>() // API mode uses searchResults instead
     const q = debouncedSearch.toLowerCase()
     return new Set(
       allNodes
         .filter((n) => n.code.includes(q) || n.name.toLowerCase().includes(q))
         .map((n) => n.code),
     )
-  }, [allNodes, debouncedSearch])
+  }, [allNodes, debouncedSearch, useApi])
 
-  // auto-expand matched parents
+  // auto-expand matched parents (fallback mode)
   useEffect(() => {
     if (matchedCodes.size === 0) return
     const next = new Set(expanded)
@@ -179,14 +287,41 @@ export default function TreePanel({ panelConfig }: TreePanelProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matchedCodes])
 
-  const toggleExpand = useCallback((code: string) => {
+  // lazy load children from API
+  const loadChildren = useCallback(async (parentCode: string) => {
+    if (!useApi) return
+
+    try {
+      // Mark parent as loading
+      setTreeData(prev => updateNodeLoading(prev, parentCode, true))
+
+      const res = await api.getHsCodes({ parent: parentCode })
+      if (res.items && res.items.length > 0) {
+        const childNodes = res.items.map(hsItemToTreeNode)
+        setTreeData(prev => updateNodeChildren(prev, parentCode, childNodes))
+      }
+    } catch {
+      // silently fail
+    } finally {
+      setTreeData(prev => updateNodeLoading(prev, parentCode, false))
+    }
+  }, [useApi])
+
+  const toggleExpand = useCallback((code: string, node: TreeNode) => {
     setExpanded((prev) => {
       const next = new Set(prev)
-      if (next.has(code)) next.delete(code)
-      else next.add(code)
+      if (next.has(code)) {
+        next.delete(code)
+      } else {
+        next.add(code)
+        // lazy load if API mode and children array is empty
+        if (useApi && node.children && node.children.length === 0 && node.level < 4) {
+          loadChildren(code)
+        }
+      }
       return next
     })
-  }, [])
+  }, [useApi, loadChildren])
 
   const handleSelect = useCallback(
     (node: TreeNode) => {
@@ -203,9 +338,8 @@ export default function TreePanel({ panelConfig }: TreePanelProps) {
       const isExpanded = expanded.has(node.code)
       const isHighlight = matchedCodes.has(node.code)
 
-      // if searching, hide non-matching top-level nodes that have no matching descendants
-      if (debouncedSearch && !isHighlight && !node.children?.some((c) => matchedCodes.has(c.code))) {
-        // check deeper
+      // fallback mode: if searching, hide non-matching nodes
+      if (!useApi && debouncedSearch && !isHighlight && !node.children?.some((c) => matchedCodes.has(c.code))) {
         const hasDeepMatch = node.children?.some((c) =>
           c.children?.some((cc) => matchedCodes.has(cc.code)),
         )
@@ -217,16 +351,20 @@ export default function TreePanel({ panelConfig }: TreePanelProps) {
           <TreeNodeRow
             node={node}
             expanded={isExpanded}
-            onToggle={() => toggleExpand(node.code)}
+            onToggle={() => toggleExpand(node.code, node)}
             onSelect={() => handleSelect(node)}
             depth={depth}
             highlight={isHighlight}
           />
-          {isExpanded && node.children && renderNodes(node.children, depth + 1)}
+          {isExpanded && node.children && node.children.length > 0 && renderNodes(node.children, depth + 1)}
         </div>
       )
     })
   }
+
+  // determine what to render
+  const showSearchResults = useApi && debouncedSearch.trim() && searchResults !== null
+  const displayNodes = showSearchResults ? searchResults! : treeData
 
   return (
     <div className="flex flex-col h-full">
@@ -240,7 +378,14 @@ export default function TreePanel({ panelConfig }: TreePanelProps) {
           className="w-full rounded border border-gray-300 px-3 py-1.5 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
         />
         {debouncedSearch && (
-          <p className="text-xs text-gray-400 mt-1">{matchedCodes.size}건 검색됨</p>
+          <p className="text-xs text-gray-400 mt-1">
+            {showSearchResults
+              ? `${searchResults!.length}건 검색됨`
+              : matchedCodes.size > 0
+                ? `${matchedCodes.size}건 검색됨`
+                : '검색 중...'
+            }
+          </p>
         )}
       </div>
 
@@ -253,8 +398,60 @@ export default function TreePanel({ panelConfig }: TreePanelProps) {
 
       {/* tree */}
       <div className="flex-1 overflow-y-auto">
-        {renderNodes(treeData, 0)}
+        {apiLoading ? (
+          <div className="flex items-center justify-center py-8 text-gray-400 text-sm">
+            HS코드 데이터를 불러오는 중...
+          </div>
+        ) : showSearchResults ? (
+          // flat search results
+          searchResults!.map((node) => (
+            <TreeNodeRow
+              key={node.code}
+              node={node}
+              expanded={false}
+              onToggle={() => {}}
+              onSelect={() => handleSelect(node)}
+              depth={0}
+              highlight={true}
+            />
+          ))
+        ) : (
+          renderNodes(displayNodes, 0)
+        )}
       </div>
+
+      {/* data source indicator */}
+      {!apiLoading && (
+        <div className="px-2 py-1 border-t border-gray-100 text-[10px] text-gray-300">
+          {useApi ? `관세청 HS코드 (${treeData.length}개 류)` : '기본 데이터'}
+        </div>
+      )}
     </div>
   )
+}
+
+/* ---------- tree update helpers ---------- */
+
+function updateNodeChildren(nodes: TreeNode[], parentCode: string, children: TreeNode[]): TreeNode[] {
+  return nodes.map(node => {
+    if (node.code === parentCode) {
+      return { ...node, children, loading: false }
+    }
+    if (node.children) {
+      return { ...node, children: updateNodeChildren(node.children, parentCode, children) }
+    }
+    return node
+  })
+}
+
+function updateNodeLoading(nodes: TreeNode[], code: string, loading: boolean): TreeNode[] {
+  return nodes.map(node => {
+    if (node.code === code) {
+      return { ...node, loading }
+    }
+    if (node.children) {
+      return { ...node, children: updateNodeLoading(node.children, code, loading) }
+    }
+    return node
+  })
 }
