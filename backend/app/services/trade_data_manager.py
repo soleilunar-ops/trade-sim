@@ -30,6 +30,45 @@ def _load_trade_data_schema() -> dict:
 
 _INITIAL_TRADE_DATA = _load_trade_data_schema()
 
+# --- default_trade_data.json (중간진입 기본 데이터) ---
+
+_DEFAULT_DATA_PATH = (
+    Path(__file__).resolve().parent.parent.parent
+    / "data" / "tasks" / "default_trade_data.json"
+)
+
+
+def _load_default_trade_data() -> dict:
+    try:
+        with open(_DEFAULT_DATA_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        # _comment 키 제거
+        data.pop("_comment", None)
+        return data
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+_DEFAULT_TRADE_DATA = _load_default_trade_data()
+
+# 체인 → 이전 체인의 trade_data 키 목록 (중간진입 시 주입할 키)
+_CHAIN_PREREQ_KEYS: dict[str, list[str]] = {
+    # 수출 체인2 시작 시 → 체인1 데이터 필요
+    "export_chain2": ["pi", "contract"],
+    # 수출 체인3 시작 시 → 체인1+2 데이터 필요
+    "export_chain3": ["pi", "contract", "ci", "pl", "bl"],
+    # 수출 체인4 시작 시 → 체인3 데이터 필요
+    "export_chain4": ["hs", "export_declaration"],
+    # 수출 체인5 시작 시 → 체인1~4 데이터 필요
+    "export_chain5": ["pi", "ci", "bl", "co"],
+    # 수입 체인B 시작 시 → 체인A 데이터 필요
+    "import_chainB": ["import_contract", "lc"],
+    # 수입 체인C 시작 시 → 체인A+B 데이터 필요
+    "import_chainC": ["import_contract", "import_declaration", "cargo_tracking"],
+    # 수입 체인D 시작 시 → 체인B 데이터 필요
+    "import_chainD": ["import_declaration", "import_accounting"],
+}
+
 # task_id → trade_data 최상위 키 매핑 (CI_001 → "ci" 등)
 _TASK_KEY_MAP = {
     # 수출 체인1: 영업·계약
@@ -104,13 +143,26 @@ class TradeDataManager:
         session_type: str,
         chain_id: str | None = None,
     ) -> TradeSession:
-        """새 거래 세션 생성."""
+        """새 거래 세션 생성.
+
+        중간 체인 진입 시 이전 체인 데이터가 없으면
+        default_trade_data.json에서 기본값을 주입합니다.
+        """
+        trade_data = dict(_INITIAL_TRADE_DATA)
+
+        # 중간진입 default_data 주입
+        if chain_id and chain_id in _CHAIN_PREREQ_KEYS:
+            prereq_keys = _CHAIN_PREREQ_KEYS[chain_id]
+            for key in prereq_keys:
+                if key in _DEFAULT_TRADE_DATA and not trade_data.get(key):
+                    trade_data[key] = dict(_DEFAULT_TRADE_DATA[key])
+
         session = TradeSession(
             user_id=user_id,
             profile_id=profile_id,
             session_type=session_type,
             chain_id=chain_id,
-            trade_data=dict(_INITIAL_TRADE_DATA),
+            trade_data=trade_data,
             draft_data={},
             status="active",
         )
