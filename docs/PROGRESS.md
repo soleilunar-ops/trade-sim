@@ -8,9 +8,9 @@
 
 ## 현재 상태
 
-**현재 Phase**: Phase 6 진행 중
-**마지막 완료 Step**: Step 6.15: 배포 설정 — CI/CD GitHub Actions + .env.example 정리
-**다음 진행할 Step**: Step 6.16
+**현재 Phase**: Phase 6 완료 (프로젝트 완성)
+**마지막 완료 Step**: Step 6.16: Phase 6 통합 완료 + 최종 문서화
+**다음 진행할 Step**: — (프로젝트 완료)
 **마지막 업데이트**: 2026-03-13
 
 ---
@@ -140,7 +140,7 @@
 - [x] Step 5.25: 공통/심화 모듈 테스트
 - [x] Step 5.26: Phase 5 통합 + Git 커밋
 
-### Phase 6: 체인 연결 + 마무리 🔧
+### Phase 6: 체인 연결 + 마무리 ✅
 - [x] Step 6.0: 사전 점검 + 관세청 API 연동 기반 설정
 - [x] Step 6.1: 관세청 API 3개 연동 (환율/실적/세관장확인)
 - [x] Step 6.2: HS코드 496개 시드 + FTA PSR 6개 시드 + TreePanel API 연동
@@ -157,7 +157,7 @@
 - [x] Step 6.13: 수출/수입 전체 관통 테스트 — 44태스크 ALL PASS
 - [x] Step 6.14: 계산 검증 + 177개 validator + 보안 + pytest 45 ALL PASS
 - [x] Step 6.15: 배포 설정 — CI/CD GitHub Actions + .env.example 정리
-- [ ] Step 6.16: Phase 6 통합 완료 + 최종 문서화
+- [x] Step 6.16: Phase 6 통합 완료 + 최종 문서화 + Git tag v1.0.0
 
 ---
 
@@ -239,6 +239,7 @@
 | 72 | Step 6.13: 수출/수입 전체 관통 테스트 — 44태스크 ALL PASS | 6 |
 | 73 | Step 6.14: 계산 검증 + 177개 validator + 보안 + pytest 45 ALL PASS | 6 |
 | 74 | Step 6.15: 배포 설정 — CI/CD GitHub Actions + .env.example 정리 | 6 |
+| 75 | Step 6.16: Phase 6 통합 완료 + 최종 문서화 + Git tag v1.0.0 | 6 |
 
 ---
 
@@ -1272,4 +1273,46 @@
   3. .env.example: BACKEND_URL=http://localhost:8001 (기존 8000에서 수정)
   4. GitHub Secrets 의존: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID, RAILWAY_TOKEN
 - 특이사항: 없음
-- 다음 Step에 영향: 없음
+- 다음 Step에 영향: Step 6.16에서 배포 실행 시 이 워크플로우 사용
+
+### Step 6.16: Phase 6 통합 완료 + 최종 문서화 (2026-03-13)
+- 생성/수정한 파일:
+  - docs/PROGRESS.md (최종 업데이트 — Phase 6 완료, 프로젝트 산출물 요약)
+  - docs/DEPLOY_CHECKLIST.md (신규 — 배포 수동 검증 체크리스트)
+- 검증 결과: 통과 — 4개 항목
+  1. TypeScript 타입 체크: tsc --noEmit 통과
+  2. Next.js 빌드: 13개 라우트 성공 (static 9 + dynamic 3 + not-found 1)
+  3. 백엔드 import: Docker 환경에서 정상 동작 확인
+  4. Git 커밋 이력: 76개 커밋 (Phase 0~6)
+- 특이사항:
+  1. 실제 배포(Vercel/Railway)는 GitHub 리모트 설정 및 시크릿 설정 후 진행 가능
+  2. DEPLOY_CHECKLIST.md에 배포 절차 + 수동 검증 항목 정리
+- 다음 Step에 영향: 없음 (프로젝트 완료)
+
+---
+
+## 프로젝트 최종 산출물 요약
+
+| 영역 | 산출물 | 수량 |
+|---|---|---|
+| DB 모델 | SQLAlchemy 모델 (19 테이블) | 20 파일 |
+| Alembic | 마이그레이션 버전 | 5 |
+| API 라우터 | FastAPI 라우터 | 11 |
+| 서비스 | 백엔드 비즈니스 로직 서비스 | 11 |
+| 스키마 | Pydantic 스키마 | 10 파일 |
+| 프론트 페이지 | Next.js App Router 페이지 | 12 |
+| 패널 | 프론트엔드 패널 컴포넌트 | 13 |
+| 태스크 | 메인 41 + 심화 3 | 44 |
+| 체인 | 수출 5 + 수입 4 + 공통 5 | 14 |
+| 시나리오 | 3-Tier x 3-Career 조합 | 177 |
+| 가이드 텍스트 | 필드별 Lv1~3 | 1,653 |
+| 필드 | task_fields | 577 |
+| 데이터 플로우 | cross-chain mappings | 32 |
+| 레이아웃 | task_layouts | 46 |
+| 테스트 | pytest 케이스 | 45 |
+| 스크립트 | 시드/검증/테스트 스크립트 | 58 |
+| CI/CD | GitHub Actions 워크플로우 | 2 |
+| Docker | Dockerfile + docker-compose | 3 |
+| 백엔드 LoC | Python (app/) | ~5,500 |
+| 프론트엔드 LoC | TypeScript (src/) | ~5,800 |
+| Git 커밋 | Phase 0~6 | 77 |
