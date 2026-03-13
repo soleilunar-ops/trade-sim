@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 5 진행 중
-**마지막 완료 Step**: Step 5.6: T27 보세화물 관리 (1종)
-**다음 진행할 Step**: Step 5.7: T28 화물 추적 + 이슈 (2종)
+**마지막 완료 Step**: Step 5.9: T30 Demurrage 관리 (2종)
+**다음 진행할 Step**: Step 5.10: T31 화물 검수/보험청구 (2종)
 **마지막 업데이트**: 2026-03-13
 
 ---
@@ -119,9 +119,9 @@
 - [x] Step 5.4: T25 수입요건 확인 (3종)
 - [x] Step 5.5: T26 수입신고서 + 과세가격 + 세액 (9종, 45필드)
 - [x] Step 5.6: T27 보세화물 관리 (1종)
-- [ ] Step 5.7: T28 화물 추적 + 이슈 (2종)
-- [ ] Step 5.8: T29 D/O 교환 + 내륙운송 (2종)
-- [ ] Step 5.9: T30 Demurrage 관리 (2종)
+- [x] Step 5.7: T28 화물 추적 + 이슈 (2종)
+- [x] Step 5.8: T29 D/O 교환 + 내륙운송 (2종)
+- [x] Step 5.9: T30 Demurrage 관리 (2종)
 - [ ] Step 5.10: T31 화물 검수/보험청구 (2종)
 - [ ] Step 5.11: T32 수입 회계처리 (2종)
 - [ ] Step 5.12: T33 수입원가 분석 보고 (2종)
@@ -201,6 +201,7 @@
 | 50 | Step 5.2: T23 L/C 개설 + T/T 송금 — 4시나리오, 28필드, 54가이드 + _extract_option_values 버그 수정 | 5 |
 | 51 | Step 5.3: T24 구매확인서 — 1시나리오, 11필드, 33가이드, 5매핑 | 5 |
 | 52 | Step 5.4~5.6: T25~T27 수입통관 시드 — 13시나리오, 65필드, 150가이드, 8매핑, 3플로우 | 5 |
+| 53 | Step 5.7~5.9: T28~T30 물류·입고 시드 — 6시나리오, 30필드, 90가이드, 5매핑, 1플로우 | 5 |
 
 ---
 
@@ -769,3 +770,52 @@
   2. 장치기간 calculated 필드: 반입일~현재 계산
   3. 장치기간 6개월 초과 시 매각 대상 경고 피드백
 - 다음 Step에 영향: 없음 (단독 문서)
+
+### Step 5.7: T28 화물 추적 + 이슈 (2026-03-13)
+- 생성/수정한 파일:
+  - backend/scripts/seed_cargo_track_scenarios.py (신규 ~500줄)
+- 검증 결과: 통과 — 6개 항목 전체 통과
+  1. seed 실행: 10필드, 2시나리오(정상도착/태풍지연), 30가이드, 3매핑, 1레이아웃
+  2. validator: 141 시나리오 0 오류 4 경고
+  3. E2E: CARGO_TRACK_001 2/2 A/100 정답, D 오답
+  4. data_flow: 없음 (Step 5.8에서 CARGO_TRACK→DO 추가)
+  5. next build: 10 routes OK
+  6. PROGRESS.md 업데이트
+- 특이사항:
+  1. 3-col 레이아웃: DocViewerPanel(30%) + FormPanel(40%) + EmailEditorPanel(30%)
+  2. tracking_events 배열로 타임라인 표현 (선적→출항→중간기항→입항→하역)
+  3. 지연 시나리오: 포워더 이메일 작성 (textarea=not_scored)
+- 다음 Step에 영향: CARGO_TRACK_001 B/L 정보가 DO_001에서 참조
+
+### Step 5.8: T29 D/O 교환 + 내륙운송 (2026-03-13)
+- 생성/수정한 파일:
+  - backend/scripts/seed_do_scenarios.py (신규 ~550줄)
+- 검증 결과: 통과 — 6개 항목 전체 통과
+  1. seed 실행: 12필드, 2시나리오(부산항/인천항), 36가이드, 2매핑, 1레이아웃, 1플로우
+  2. validator: 141 시나리오 0 오류 4 경고
+  3. E2E: DO_001 2/2 A/100 정답, D 오답
+  4. data_flow: CARGO_TRACK_001→DO_001 (reference, bl_no)
+  5. next build: 10 routes OK
+  6. PROGRESS.md 업데이트
+- 특이사항:
+  1. D/O 비용 구조: DO Fee + THC + Wharfage + Doc Fee = total_charges
+  2. 인천항 시나리오: 내륙운송(트럭) 수배 포함
+  3. THC 차이: 현대상선 180,000원, 에버그린 200,000원
+- 다음 Step에 영향: 없음
+
+### Step 5.9: T30 Demurrage 관리 (2026-03-13)
+- 생성/수정한 파일:
+  - backend/scripts/seed_demurrage_scenarios.py (신규 ~400줄)
+- 검증 결과: 통과 — 6개 항목 전체 통과
+  1. seed 실행: 8필드, 2시나리오(Free Time 내/초과), 24가이드, 0매핑, 1레이아웃
+  2. validator: 141 시나리오 0 오류 4 경고
+  3. E2E: DEMURRAGE_001 2/2 A/100 정답, D/0 오답
+  4. data_flow: 없음 (독립 문서)
+  5. next build: 10 routes OK
+  6. PROGRESS.md 업데이트
+- 특이사항:
+  1. CalcPanel(demurrage) 연동: calc_config에 3구간 요율 포함
+  2. Demurrage 계산: Free 5일, 1-3일=$50, 4-7일=$100, 8일+=$150
+  3. 초과 시나리오: 7일 초과 → 3×$50 + 4×$100 = $550
+  4. 감면 요청 이메일 (textarea=not_scored)
+- 다음 Step에 영향: 없음
