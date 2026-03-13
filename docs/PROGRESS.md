@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 5 진행 중
-**마지막 완료 Step**: Step 5.3: T24 구매확인서 (1종)
-**다음 진행할 Step**: Step 5.4: T25 수입요건 확인 (3종)
+**마지막 완료 Step**: Step 5.6: T27 보세화물 관리 (1종)
+**다음 진행할 Step**: Step 5.7: T28 화물 추적 + 이슈 (2종)
 **마지막 업데이트**: 2026-03-13
 
 ---
@@ -116,9 +116,9 @@
 - [x] Step 5.1: T22 수입계약 + 결제조건 (3종)
 - [x] Step 5.2: T23 L/C 개설 / T/T 송금 (4종)
 - [x] Step 5.3: T24 구매확인서 (1종)
-- [ ] Step 5.4: T25 수입요건 확인 (3종)
-- [ ] Step 5.5: T26 수입신고서 + 과세가격 + 세액 (9종, 45필드)
-- [ ] Step 5.6: T27 보세화물 관리 (1종)
+- [x] Step 5.4: T25 수입요건 확인 (3종)
+- [x] Step 5.5: T26 수입신고서 + 과세가격 + 세액 (9종, 45필드)
+- [x] Step 5.6: T27 보세화물 관리 (1종)
 - [ ] Step 5.7: T28 화물 추적 + 이슈 (2종)
 - [ ] Step 5.8: T29 D/O 교환 + 내륙운송 (2종)
 - [ ] Step 5.9: T30 Demurrage 관리 (2종)
@@ -200,6 +200,7 @@
 | 49 | Step 5.1: T22 수입계약 시드 — 3시나리오, 48가이드, 8매핑, 1플로우 | 5 |
 | 50 | Step 5.2: T23 L/C 개설 + T/T 송금 — 4시나리오, 28필드, 54가이드 + _extract_option_values 버그 수정 | 5 |
 | 51 | Step 5.3: T24 구매확인서 — 1시나리오, 11필드, 33가이드, 5매핑 | 5 |
+| 52 | Step 5.4~5.6: T25~T27 수입통관 시드 — 13시나리오, 65필드, 150가이드, 8매핑, 3플로우 | 5 |
 
 ---
 
@@ -714,4 +715,57 @@
   1. 내국신용장 기반 영세율 적용 — KRW 국내 거래
   2. exporter(수출자=구매자)와 supplier(공급자=납품업체) 구분이 핵심 함정
   3. 필드매핑: exporter_name(yellow), supplier_name(orange), product_name(green), amount(blue), local_lc_no(purple)
+- 다음 Step에 영향: 없음 (단독 문서)
+
+### Step 5.4: T25 수입요건 확인 (2026-03-13)
+- 생성/수정한 파일:
+  - backend/scripts/seed_im_req_scenarios.py (신규 ~700줄)
+  - backend/scripts/validate_scenario.py (IMPORT_REQ_GUIDE 문서 타입 추가)
+- 검증 결과: 통과 — 6개 항목 전체 통과
+  1. seed 실행: 12필드, 3시나리오(식품/화학/전자), 36가이드(12필드×3레벨), 5매핑, 1레이아웃
+  2. validator: 135 시나리오 0 오류 3 경고
+  3. E2E: IM_REQ_001 3/3 전체 A/100 정답, D/0 오답
+  4. data_flow: 없음 (Step 5.5 IM_DEC_001에서 참조)
+  5. next build: 10 routes OK
+  6. PROGRESS.md 업데이트
+- 특이사항:
+  1. 3업종 분기: 식품(NCS/staff, 식약처), 화학(large_corp/staff, 환경부), 전자(sme/staff, KC인증)
+  2. 업종별 조건부 필드: labeling_required(식품), msds_required(화학), kc_cert_required(전자) — is_required=False 통일
+  3. is_critical 필드 4개: hs_code, industry_type, requirement_agency, approval_status
+  4. reference_docs: doc_type="IMPORT_REQ_GUIDE" (validator에 추가)
+- 다음 Step에 영향: IM_REQ_001 hs_code/approval_doc_no가 IM_DEC_001에서 참조 가능
+
+### Step 5.5: T26 수입신고서 + 과세가격 + 세액 (2026-03-13)
+- 생성/수정한 파일:
+  - backend/scripts/seed_im_dec_scenarios.py (신규 ~1500줄, Phase 5 최대)
+- 검증 결과: 통과 — 6개 항목 전체 통과
+  1. seed 실행: 45필드(10섹션), 9시나리오(3Tier×3Career), 90가이드(30필드×3레벨), 8매핑, 1레이아웃, 2플로우
+  2. validator: 135 시나리오 0 오류 3 경고
+  3. E2E: IM_DEC_001 9/9 전체 A/100 정답, D/0 오답
+  4. data_flow: LC_001→IM_DEC_001(reference), IM_CONTRACT_001→IM_DEC_001(reference) 2개 확인
+  5. next build: 10 routes OK
+  6. PROGRESS.md 업데이트
+- 특이사항:
+  1. Phase 5 최대 규모: 45필드, 9시나리오 (3×3 완전 매트릭스)
+  2. 연차별 필드 범위: staff=30필드(기본), senior=39필드(+addition), manager=45필드(+addition+deduction+fta)
+  3. 세액 계산: taxable_value_krw, duty_amount, vat_amount, total_tax → calculated 필드
+  4. FTA 시나리오: manager Tier에서 0% 관세율 적용 (한-아세안 FTA 냉동새우, 한-EU FTA 선반, 한-중 FTA 티셔츠)
+  5. events: senior/manager에 "세관 보완요구: HS코드 확인 필요" supplement_request 이벤트
+  6. 레이아웃: 3-column (DocViewerPanel 25% + FormPanel 40% + CalcPanel 35%)
+- 다음 Step에 영향: IM_DEC_001 과세가격/세액이 IM_ACCT_001에서 참조 예정
+
+### Step 5.6: T27 보세화물 관리 (2026-03-13)
+- 생성/수정한 파일:
+  - backend/scripts/seed_bonded_scenarios.py (신규 ~330줄)
+- 검증 결과: 통과 — 6개 항목 전체 통과
+  1. seed 실행: 8필드, 1시나리오(NCS/staff CY장치), 24가이드(8필드×3레벨), 0매핑, 1레이아웃
+  2. validator: 135 시나리오 0 오류 3 경고
+  3. E2E: BONDED_001 1/1 A/100 정답, D/0 오답
+  4. data_flow: 없음 (단독 문서)
+  5. next build: 10 routes OK
+  6. PROGRESS.md 업데이트
+- 특이사항:
+  1. FormPanel 100% 단일 레이아웃 (참조문서 없음)
+  2. 장치기간 calculated 필드: 반입일~현재 계산
+  3. 장치기간 6개월 초과 시 매각 대상 경고 피드백
 - 다음 Step에 영향: 없음 (단독 문서)
