@@ -164,9 +164,11 @@ export default function DashboardPage() {
             </p>
           )}
         </div>
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-slate-600">{user.name}</span>
-          <button onClick={logout} className="text-sm text-slate-400 hover:text-slate-600 transition">
+        <div className="flex items-center gap-4 text-sm">
+          <Link href="/portfolio" className="text-slate-500 hover:text-slate-700">포트폴리오</Link>
+          <Link href="/settings" className="text-slate-500 hover:text-slate-700">설정</Link>
+          <span className="text-slate-600">{user.name}</span>
+          <button onClick={logout} className="text-slate-400 hover:text-slate-600 transition">
             로그아웃
           </button>
         </div>

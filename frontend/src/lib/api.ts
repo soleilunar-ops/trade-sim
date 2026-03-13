@@ -89,6 +89,17 @@ class ApiClient {
     return this.request<any>(`/api/profile/${profileId}/part-scores`);
   }
 
+  async getPortfolioSettings() {
+    return this.request<any>('/api/reports/portfolio-settings');
+  }
+
+  async updatePortfolioSettings(sections: any[]) {
+    return this.request<any>('/api/reports/portfolio-settings', {
+      method: 'PUT',
+      body: JSON.stringify({ sections }),
+    });
+  }
+
   async downloadPortfolioPdf(profileId: string) {
     const token = this.getToken();
     const headers: Record<string, string> = {};
