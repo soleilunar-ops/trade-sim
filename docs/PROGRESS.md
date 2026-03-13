@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 6 진행 중
-**마지막 완료 Step**: Step 6.10: UX 마무리 — Skeleton/Toast/EmptyState/AutoSave + 에러 처리
-**다음 진행할 Step**: Step 6.11
+**마지막 완료 Step**: Step 6.11: OAuth 소셜 로그인 (Google/Kakao)
+**다음 진행할 Step**: Step 6.12
 **마지막 업데이트**: 2026-03-13
 
 ---
@@ -152,7 +152,7 @@
 - [x] Step 6.8: 대시보드 완전 교체 — 집계 API 3개 + Recharts 차트 + 8섹션 UI
 - [x] Step 6.9: /portfolio 미리보기+다운로드 + /settings 페이지
 - [x] Step 6.10: UX 마무리 — Skeleton/Toast/EmptyState/AutoSave + 에러 처리
-- [ ] Step 6.11: OAuth 소셜 로그인 (Google/Kakao)
+- [x] Step 6.11: OAuth 소셜 로그인 (Google/Kakao)
 - [ ] Step 6.12: 프론트엔드 성능 최적화 (코드 스플리팅, 캐싱)
 - [ ] Step 6.13: 모바일 반응형 최종 점검
 - [ ] Step 6.14: E2E 통합 테스트 (44태스크 전체)
@@ -234,6 +234,7 @@
 | 67 | Step 6.8: 대시보드 완전 교체 — 집계 API 3개 + Recharts 차트 + 8섹션 UI | 6 |
 | 68 | Step 6.9: /portfolio 미리보기+다운로드 + /settings 페이지 | 6 |
 | 69 | Step 6.10: UX 마무리 — Skeleton/Toast/EmptyState/AutoSave + 에러 처리 | 6 |
+| 70 | Step 6.11: OAuth 소셜 로그인 (Google/Kakao) — DB+백엔드+프론트 | 6 |
 
 ---
 
@@ -1195,4 +1196,19 @@
 - 생성/수정한 파일: frontend/src/components/common/Skeleton.tsx (신규), Toast.tsx (신규), EmptyState.tsx (신규), AutoSaveIndicator.tsx (신규), frontend/src/app/layout.tsx (수정 — ToastContainer), frontend/src/app/dashboard/page.tsx (수정 — Skeleton+EmptyState), frontend/src/lib/api.ts (수정 — 글로벌 에러 처리)
 - 검증 결과: 통과 — 3개 항목 (0.tsc --noEmit 통과, 1.next build 성공 — 11페이지 0에러, 2.기존 기능 무영향)
 - 특이사항: api.ts에 401→로그인 리다이렉트, 403→Toast, 500→Toast, 네트워크에러→Toast 처리. Toast는 동적 import로 SSR 안전. 대시보드에 Skeleton 로딩 + EmptyState 프로필 없음 적용
+- 다음 Step에 영향: 없음
+
+### Step 6.11: OAuth 소셜 로그인 (Google/Kakao) (2026-03-13)
+- 생성/수정한 파일: backend/app/models/user.py (수정 — oauth_provider/oauth_id 추가, password_hash nullable), backend/alembic/versions/add_oauth_to_users.py (신규 — Alembic 마이그레이션), backend/app/routers/auth.py (수정 — OAuth 4 endpoints + 헬퍼 2개), frontend/src/app/auth/login/page.tsx (수정 — 소셜 로그인 버튼 + Suspense), frontend/src/app/auth/register/page.tsx (수정 — 소셜 로그인 버튼), frontend/src/app/auth/callback/page.tsx (신규 — OAuth 콜백 핸들러)
+- 검증 결과: 통과 — 5개 항목 전체 통과
+  1. Alembic 마이그레이션: a1b2c3d4e5f6 → a3f7c9d01234 성공 (oauth_provider/oauth_id 컬럼 + uq_users_oauth 제약조건)
+  2. 기존 이메일 로그인: register 201 + login 200 — 토큰 발급 정상
+  3. OAuth 키 미설정 시: Google/Kakao 모두 400 에러 (Graceful Degradation)
+  4. Next.js 빌드: 12 페이지 성공 (auth/callback 신규 포함)
+  5. Suspense 래핑: useSearchParams() SSR 프리렌더 에러 해결 (login + callback)
+- 특이사항:
+  1. authlib 미사용 — httpx 직접 구현 (OAuth2 코드 교환 → 사용자 정보 → JWT)
+  2. _oauth_login_or_register: oauth_id 조회 → 이메일 매칭 → 신규 생성 3단계
+  3. login 엔드포인트에 password_hash null 가드 추가 (OAuth 사용자 이메일 로그인 방지)
+  4. 실제 OAuth 동작은 .env에 GOOGLE_CLIENT_ID/SECRET, KAKAO_CLIENT_ID/SECRET 설정 필요
 - 다음 Step에 영향: 없음

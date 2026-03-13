@@ -13,8 +13,10 @@ class User(Base):
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
     )
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
-    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
+    oauth_provider: Mapped[str | None] = mapped_column(String(20), nullable=True)  # google, kakao
+    oauth_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
     is_premium: Mapped[bool] = mapped_column(Boolean, default=False)
     ai_eval_count_today: Mapped[int] = mapped_column(Integer, default=0)
     ai_eval_reset_date: Mapped[date | None] = mapped_column(Date, nullable=True)
