@@ -61,6 +61,7 @@ from app.routers.submit import router as submit_router
 from app.routers.guide import router as guide_router
 from app.routers.sessions import router as sessions_router
 from app.routers.external import router as external_router
+from app.routers.reports import router as reports_router
 app.include_router(auth_router)
 app.include_router(profile_router)
 app.include_router(tasks_router)
@@ -70,6 +71,7 @@ app.include_router(submit_router)
 app.include_router(guide_router)
 app.include_router(sessions_router)
 app.include_router(external_router)
+app.include_router(reports_router)
 
 
 @app.get("/")

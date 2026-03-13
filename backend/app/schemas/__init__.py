@@ -15,3 +15,5 @@ from .session import (
 )
 from .submit import SubmitRequest, SubmitResponse, ScoreDetail, TaskResultResponse
 from .chain import ChainResponse, ChainDetailResponse, ChainTaskResponse
+from .report import ReportTemplateResponse
+from .portfolio import PortfolioSettingsResponse, PortfolioSettingsUpdate
