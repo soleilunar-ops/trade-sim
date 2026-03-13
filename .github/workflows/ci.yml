@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: trade_sim
+          POSTGRES_PASSWORD: trade_sim_dev_2024
+          POSTGRES_DB: trade_sim_db
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Verify backend import
+        run: cd backend && python -c "from app.main import app; print('Backend import OK')"
+        env:
+          DATABASE_URL: postgresql+asyncpg://trade_sim:trade_sim_dev_2024@localhost/trade_sim_db
+          APP_ENV: test
+      - name: Run pytest
+        run: cd backend && pytest tests/ -v --tb=short
+        env:
+          DATABASE_URL: postgresql+asyncpg://trade_sim:trade_sim_dev_2024@localhost/trade_sim_db
+          APP_ENV: test
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        run: cd frontend && npm ci
+      - name: TypeScript check
+        run: cd frontend && npx tsc --noEmit
+      - name: Build
+        run: cd frontend && npm run build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8001
+
+  security-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check answer_keys not in public schemas
+        run: |
+          if grep -rn "answer_keys" backend/app/schemas/ | grep -v "Full" | grep -v "#" | grep -v "score"; then
+            echo "answer_keys found in public schemas"
+            exit 1
+          fi
+          echo "Security check passed"
+      - name: Check no secrets in code
+        run: |
+          if grep -rn "GOOGLE_CLIENT_SECRET\|KAKAO_CLIENT_SECRET\|JWT_SECRET" backend/app/ --include="*.py" | grep -v "settings\." | grep -v "config\." | grep -v "\.env" | grep -v "#"; then
+            echo "Hardcoded secrets found"
+            exit 1
+          fi
+          echo "No hardcoded secrets"

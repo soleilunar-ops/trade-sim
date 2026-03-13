@@ -9,8 +9,8 @@
 ## 현재 상태
 
 **현재 Phase**: Phase 6 진행 중
-**마지막 완료 Step**: Step 6.14: 계산 검증 + 177개 validator + 보안 + pytest
-**다음 진행할 Step**: Step 6.15
+**마지막 완료 Step**: Step 6.15: 배포 설정 — CI/CD GitHub Actions + .env.example 정리
+**다음 진행할 Step**: Step 6.16
 **마지막 업데이트**: 2026-03-13
 
 ---
@@ -156,7 +156,7 @@
 - [x] Step 6.12: 5개 서비스 단위 테스트 — pytest 45케이스
 - [x] Step 6.13: 수출/수입 전체 관통 테스트 — 44태스크 ALL PASS
 - [x] Step 6.14: 계산 검증 + 177개 validator + 보안 + pytest 45 ALL PASS
-- [ ] Step 6.15: 배포 설정 (Vercel + Railway)
+- [x] Step 6.15: 배포 설정 — CI/CD GitHub Actions + .env.example 정리
 - [ ] Step 6.16: Phase 6 통합 완료 + 최종 문서화
 
 ---
@@ -238,6 +238,7 @@
 | 71 | Step 6.12: 5개 서비스 단위 테스트 — pytest 45케이스 | 6 |
 | 72 | Step 6.13: 수출/수입 전체 관통 테스트 — 44태스크 ALL PASS | 6 |
 | 73 | Step 6.14: 계산 검증 + 177개 validator + 보안 + pytest 45 ALL PASS | 6 |
+| 74 | Step 6.15: 배포 설정 — CI/CD GitHub Actions + .env.example 정리 | 6 |
 
 ---
 
@@ -1257,4 +1258,18 @@
 - 특이사항:
   1. total_tax = duty + vat + agriculture_tax + education_tax (초기 수식에 농특세 누락 → 수정)
   2. 12개 태스크에 calculated 필드 존재 (CI/PI/CONTRACT/ORDER/CLP/EX_DEC/PSR/IM_CONTRACT/IM_DEC/DRAWBACK/PERF/AMEND_DEC)
+- 다음 Step에 영향: 없음
+
+### Step 6.15: 배포 설정 — CI/CD GitHub Actions (2026-03-13)
+- 생성/수정한 파일:
+  - .github/workflows/ci.yml (신규 — 3 jobs: backend-test, frontend-build, security-check)
+  - .github/workflows/deploy.yml (신규 — 2 jobs: deploy-frontend Vercel, deploy-backend Railway)
+  - .env.example (수정 — BACKEND_URL 8000→8001)
+  - backend/.env.example (수정 — BACKEND_URL 8000→8001)
+- 검증 결과: 통과 — 4개 항목
+  1. ci.yml 구조: backend-test(PostgreSQL 16 service + pytest), frontend-build(Node 20 + tsc + next build), security-check(answer_keys leak + hardcoded secrets)
+  2. deploy.yml 구조: Vercel(vercel-action) + Railway(railway-deploy), main branch push 트리거
+  3. .env.example: BACKEND_URL=http://localhost:8001 (기존 8000에서 수정)
+  4. GitHub Secrets 의존: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID, RAILWAY_TOKEN
+- 특이사항: 없음
 - 다음 Step에 영향: 없음
